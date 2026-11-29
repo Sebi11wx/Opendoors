@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>About Us - OpenDoors</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="style(1).css">
+  </head>
+  <body class="about-body">
+    <header>
+      <div class="header-brand">
+        <a class="logo" href="index(2).html">OpenDoors</a>
+        <a class="button about-button" id="contact-button" href="#site-footer">Contact</a>
+      </div>
+      <div class="header-actions">
+        <a class="button garage-style" id="shop-link" href="index(2).html">Shop doors</a>
+        <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option></select></label>
+      </div>
+    </header>
+
+    <main class="about-page">
+      <h1 id="about-title">About Us</h1>
+      <section class="about-story" aria-labelledby="story-title">
+        <h2 id="story-title">Our story</h2>
+        <p id="about-first">OpenDoors began in a small family workshop, where every new doorway started with one question: what should this room feel like? The founders sketched door designs, studied wood finishes, and carefully chose the details that make a door feel welcoming.</p>
+        <p id="about-second">They believed a door could do more than divide two rooms. It could welcome guests, bring light into a hallway, create privacy, or give a home its own character.</p>
+        <p id="about-third">That little workshop grew into OpenDoors, a collection of interior and exterior doors paired with hardware chosen to complete each design. We still begin with the same question: what will make this space feel just right?</p>
+      </section>
+    </main>
+    <footer id="site-footer">
+          <div class="footer-contact">
+            <ul>
+              <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
+              <li><a href="mailto:info@opendoors.com">info@opendoors.com</a></li>
+              <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+            </ul>
+          </div>
+          <nav class="social-links" aria-label="Social media">
+            <a href="https://www.tiktok.com/@sebi11wx" aria-label="TikTok">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16.5 3c.4 2.2 1.7 3.5 3.8 3.7v3.1a8.6 8.6 0 0 1-3.8-1.1v6.2a5.1 5.1 0 1 1-4.4-5.1v3.2a2 2 0 1 0 1.4 1.9V3h3z" />
+              </svg>
+            </a>
+            <a href="https://www.instagram.com/sebi13wx/" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" class="fill" />
+              </svg>
+            </a>
+            <a href="https://github.com/sebi11wx" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.7 9.7 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" />
+              </svg>
+            </a>
+          </nav>
+        </footer>
+    <script>
+      const languageSelect = document.getElementById("language-select");
+      const roText = value => value.replaceAll("@s", String.fromCodePoint(0x219)).replaceAll("@S", String.fromCodePoint(0x218)).replaceAll("@t", String.fromCodePoint(0x21b)).replaceAll("@T", String.fromCodePoint(0x21a)).replaceAll("@a", String.fromCodePoint(0x103)).replaceAll("@A", String.fromCodePoint(0x102)).replaceAll("@i", String.fromCodePoint(0xee)).replaceAll("@I", String.fromCodePoint(0xce)).replaceAll("@m", String.fromCodePoint(0xe2));
+      function setAboutLanguage(language) {
+        const ro = language === "ro";
+        localStorage.setItem("opendoors-language", language);
+        document.documentElement.lang = ro ? "ro" : "en";
+        document.title = ro ? "Despre noi - OpenDoors" : "About Us - OpenDoors";
+        document.querySelector(".language-picker span").textContent = ro ? "Limba" : "Language";
+        document.querySelector(".language-picker").setAttribute("aria-label", ro ? roText("Alege limba") : "Choose language");
+        document.getElementById("about-title").textContent = ro ? "Despre noi" : "About Us";
+        document.getElementById("footer-tagline").textContent = ro ? "OpenDoors. U\u0219i \u0219i accesorii pentru fiecare locuin\u021b\u0103." : "OpenDoors. Quality doors, hardware, and fittings for every home.";
+        document.querySelector(".social-links").setAttribute("aria-label", ro ? roText("Re@tele sociale") : "Social media");
+        document.getElementById("story-title").textContent = ro ? "Povestea noastr\u0103" : "Our story";
+        document.getElementById("about-first").textContent = ro ? "OpenDoors a luat na\u0219tere \u00eentr-un mic atelier de familie. Fiecare proiect \u00eencepea cu aceea\u0219i \u00eentrebare: ce atmosfer\u0103 ne dorim s\u0103 cre\u0103m \u00een aceast\u0103 \u00eenc\u0103pere? Fondatorii schi\u021bau modele de u\u0219i, studiau finisajele lemnului \u0219i alegeau cu grij\u0103 detaliile care fac \u00eenc\u0103perea mai primitoare." : "OpenDoors began in a small family workshop, where every new doorway started with one question: what should this room feel like? The founders sketched door designs, studied wood finishes, and carefully chose the details that make a door feel welcoming.";
+        document.getElementById("about-second").textContent = ro ? "Pentru ei, o u\u0219\u0103 nu era doar o modalitate de a separa dou\u0103 \u00eenc\u0103peri. Putea s\u0103 \u00eent\u00e2mpine oaspe\u021bii, s\u0103 lase lumina s\u0103 p\u0103trund\u0103 pe hol, s\u0103 ofere intimitate sau s\u0103 adauge locuin\u021bei un plus de personalitate." : "They believed a door could do more than divide two rooms. It could welcome guests, bring light into a hallway, create privacy, or give a home its own character.";
+        document.getElementById("about-third").textContent = ro ? "A\u0219a a luat na\u0219tere OpenDoors: o colec\u021bie de u\u0219i de interior \u0219i de exterior, al\u0103turi de feroneria potrivit\u0103 fiec\u0103rui model. \u0218i ast\u0103zi pornim de la aceea\u0219i \u00eentrebare: ce detaliu l-ar face cu adev\u0103rat potrivit pentru tine?" : "That little workshop grew into OpenDoors, a collection of interior and exterior doors paired with hardware chosen to complete each design. We still begin with the same question: what will make this space feel just right?";
+        document.getElementById("shop-link").textContent = ro ? roText("Vezi colec@tia") : "Shop doors";
+        document.getElementById("shop-link").href = ro ? "index(2).html?lang=ro#shop" : "index(2).html#shop";
+      }
+      languageSelect.value = new URLSearchParams(location.search).get("lang") || localStorage.getItem("opendoors-language") || "en";
+      setAboutLanguage(languageSelect.value);
+      languageSelect.addEventListener("change", event => setAboutLanguage(event.target.value));
+    </script>
+  </body>
+</html>

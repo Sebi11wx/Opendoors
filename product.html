@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Product - OpenDoors</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="style(1).css">
+  </head>
+  <body class="product-window-page">
+    <main class="product-page">
+      <a class="back-link" href="index(2).html#shop" id="back-to-doors">&larr; Back to all products</a>
+      <div class="product-detail">
+        <img id="product-image" alt="">
+        <div class="product-copy">
+          <small id="product-type"></small>
+          <h1 id="product-name"></h1>
+          <p id="product-description"></p>
+          <dl>
+            <div><dt>Material</dt><dd id="product-material"></dd></div>
+            <div><dt>Best for</dt><dd id="product-use"></dd></div>
+            <div><dt>Features</dt><dd id="product-features"></dd></div>
+            <div class="dimensions-row" id="dimensions-row"><dt id="size-label">Size</dt><dd><div id="dimensions-options" class="dimension-options" role="group" aria-labelledby="size-label"></div><input id="selected-dimension" type="hidden" value=""></dd></div>
+          </dl>
+          <strong id="product-price"></strong>
+          <a class="button product-cta" href="index(2).html#shop">Add selected door</a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const details = {
+        "Classic Oak": ["A warm, traditional door for welcoming interior spaces.", "Solid oak veneer", "Interior rooms", "Classic oak finish, durable core, ready for painting or staining."],
+        "Walnut Panel": ["A rich, elegant door that adds depth to interior rooms.", "Walnut veneer over engineered wood", "Bedrooms and living spaces", "Deep walnut tone, raised panels, and reliable indoor durability."],
+        "White Shaker": ["A bright, versatile door for clean modern interiors.", "Painted engineered wood", "Modern interiors", "Clean shaker profile, easy-care surface, and versatile styling."],
+        "Iron Guard": ["A strong statement door designed for secure exterior entrances.", "Powder-coated wrought iron", "Exterior entrances", "Weather-resistant protection, corrosion resistance, and bold detailing."],
+        "Cedar Entry": ["A natural wood entry door with warmth and character.", "Solid cedar", "Front entrances", "Protective finish, natural insulation, and weather-ready construction."],
+        "Modern Slab": ["A simple, contemporary door with a clean architectural profile.", "Engineered wood", "Contemporary homes", "Minimalist flat profile, stable construction, and easy maintenance."],
+        "Glass Slider": ["A light-filled sliding door that connects rooms and outdoor spaces.", "Tempered safety glass with aluminum frame", "Patios and open-plan rooms", "Smooth sliding operation, natural light, and space-saving design."],
+        "Wood Barn": ["A warm barn-style door that adds character to utility spaces.", "Solid wood with steel hardware", "Interior and utility spaces", "Track compatibility, warm texture, and dependable strength."],
+        "Garage Steel": ["A dependable garage door built for everyday security and protection.", "Galvanized insulated steel", "Garages and workshops", "Secure sectional design, weather resistance, and low maintenance."],
+        "Garage Timber": ["A garage door with the welcoming appearance of natural timber.", "Timber-look composite panels", "Residential garages", "Reinforced framing, dependable insulation, and durable panels."],
+        "Frosted Glass": ["A privacy-focused glass door that keeps spaces bright.", "Tempered frosted glass", "Bathrooms and offices", "Privacy glazing, soft light diffusion, and easy cleaning."],
+        "French Double": ["A classic double door that makes rooms feel open and bright.", "Solid wood frame with frosted glass", "Dining rooms and offices", "Double-door opening, privacy glazing, and French styling."]
+      };
+
+      const query = new URLSearchParams(location.search);
+      const name = query.get("name");
+      const romanianName = query.get("roName") || name;
+      const type = query.get("type");
+      const kind = query.get("kind") || "door";
+      const subtype = query.get("subtype") || "";
+      const productType = kind === "hardware" ? subtype : (subtype || type);
+      const price = query.get("price");
+      const image = query.get("image");
+      const language = query.get("lang") === "ro" ? "ro" : "en";
+      const displayName = language === "ro" ? romanianName : name;
+      const info = kind === "hardware" ? [
+        `${name} is a carefully finished hardware piece designed for reliable everyday use.`,
+        ({"Handles":"Zinc alloy with a durable plated finish","Knobs":"Solid metal with a protective finish","Hinges":"Steel with a smooth, durable finish","Locks":"Metal lock body with precision components","Latches":"Durable metal hardware","Pull Handles":"Metal bar with solid mounting points","Door Stops":"Metal body with a protective end cap","Closers":"Adjustable metal mechanism","Hooks":"Solid metal with a durable finish","Escutcheons":"Metal plate with a protective finish"})[subtype] || "Quality metal hardware",
+        ({"Handles":"Interior and entry doors","Knobs":"Interior doors and cabinets","Hinges":"Interior and exterior doors","Locks":"Doors that need controlled access","Latches":"Doors, gates, and cabinets","Pull Handles":"Sliding and entry doors","Door Stops":"Walls and floors near doorways","Closers":"Frequently used doors","Hooks":"Entryways, bathrooms, and closets","Escutcheons":"Doors with key or privacy locks"})[subtype] || "Doors and home hardware",
+        "Made to complement a range of door styles and finishes."
+      ] : (details[name] || (type ? [
+        `A thoughtfully designed ${productType.toLowerCase()} door that brings lasting style and everyday function to your space.`,
+        ({"Interior panel":"Painted engineered wood","Flush interior":"Laminated engineered wood","French double":"Wood frame with clear glass","Barn sliding":"Solid wood with steel track","Glass sliding":"Tempered glass with aluminum frame","Pivot entry":"Engineered wood with reinforced pivot hardware","Security entry":"Reinforced steel with insulated core","Garage sectional":"Insulated steel panels","Folding interior":"Lightweight engineered wood","Dutch exterior":"Weather-resistant solid wood"})[productType] || "Quality engineered materials",
+        ({"Interior panel":"Bedrooms and living spaces","Flush interior":"Modern interior spaces","French double":"Dining rooms and wide openings","Barn sliding":"Living rooms and utility spaces","Glass sliding":"Patios and open-plan rooms","Pivot entry":"Contemporary entryways","Security entry":"Main entrances","Garage sectional":"Residential garages","Folding interior":"Closets and compact rooms","Dutch exterior":"Exterior entryways"})[productType] || "Home and business spaces",
+        "Made for dependable everyday use, with a considered finish and practical care requirements."
+      ] : null));
+      const dimensions = {
+        "Interior panel": ["28 \u00d7 80 in", "30 \u00d7 80 in", "32 \u00d7 80 in", "36 \u00d7 80 in"],
+        "Flush interior": ["28 \u00d7 80 in", "30 \u00d7 80 in", "32 \u00d7 80 in", "36 \u00d7 80 in"],
+        "French double": ["48 \u00d7 80 in", "60 \u00d7 80 in", "64 \u00d7 80 in"],
+        "Barn sliding": ["36 \u00d7 84 in", "42 \u00d7 84 in", "48 \u00d7 84 in"],
+        "Glass sliding": ["60 \u00d7 80 in", "72 \u00d7 80 in", "96 \u00d7 80 in"],
+        "Pivot entry": ["36 \u00d7 84 in", "42 \u00d7 96 in", "48 \u00d7 96 in"],
+        "Security entry": ["30 \u00d7 80 in", "36 \u00d7 80 in", "42 \u00d7 84 in"],
+        "Garage sectional": ["8 \u00d7 7 ft", "9 \u00d7 7 ft", "16 \u00d7 7 ft", "18 \u00d7 7 ft"],
+        "Folding interior": ["48 \u00d7 80 in", "60 \u00d7 80 in", "72 \u00d7 80 in"],
+        "Dutch exterior": ["30 \u00d7 80 in", "32 \u00d7 80 in", "36 \u00d7 80 in"]
+      };
+
+      if (!name || !type || !price || !image || !info) {
+        document.querySelector(".product-page").innerHTML = language === "ro"
+          ? "<h1>Produsul nu a fost g\u0103sit</h1><a class=\"button\" href=\"index(2).html?lang=ro#shop\">\u00cenapoi la magazin</a>"
+          : "<h1>Product not found</h1><a class=\"button\" href=\"index(2).html#shop\">Return to shop</a>";
+      } else {
+        document.title = `${displayName} - OpenDoors`;
+        if (language === "ro") {
+          document.documentElement.lang = "ro";
+          document.getElementById("back-to-doors").textContent = "\u2190 \u00cenapoi la toate produsele";
+          if (kind !== "hardware") document.getElementById("size-label").textContent = "Dimensiune";
+          document.querySelector(".product-cta").textContent = "Adaug\u0103 \u00een co\u0219";
+          document.querySelectorAll(".product-copy dl dt")[0].textContent = "Material";
+          document.querySelectorAll(".product-copy dl dt")[1].textContent = kind === "hardware" ? "Potrivit pentru" : "Potrivit\u0103 pentru";
+          document.querySelectorAll(".product-copy dl dt")[2].textContent = "Caracteristici";
+        }
+        document.getElementById("product-image").src = image;
+        document.getElementById("product-image").alt = kind === "hardware" ? displayName + (language === "ro" ? " - feronerie" : " - hardware") : displayName + (language === "ro" ? "" : " - " + productType + " door");
+        const romanianTypes = {"Interior panel":"u\u0219\u0103 cu panouri","Flush interior":"u\u0219\u0103 plan\u0103","French double":"u\u0219\u0103 dubl\u0103 \u00een stil fran\u021buzesc","Barn sliding":"u\u0219\u0103 glisant\u0103 de tip hambar","Glass sliding":"u\u0219\u0103 glisant\u0103 din sticl\u0103","Pivot entry":"u\u0219\u0103 de intrare cu pivot","Security entry":"u\u0219\u0103 de intrare antiefrac\u021bie","Garage sectional":"u\u0219\u0103 sec\u021bional\u0103 de garaj","Folding interior":"u\u0219\u0103 interioar\u0103 pliabil\u0103","Dutch exterior":"u\u0219\u0103 olandez\u0103 pentru exterior","Handles":"m\u00e2ner","Knobs":"buton","Hinges":"balama","Locks":"\u00eencuietoare","Latches":"z\u0103vor","Pull Handles":"m\u00e2ner tip bar\u0103","Door Stops":"opritor pentru u\u0219\u0103","Closers":"amortizor","Hooks":"c\u00e2rlig","Escutcheons":"rozet\u0103"};
+        document.getElementById("product-type").textContent = language === "ro"
+          ? (kind === "hardware" ? `Accesoriu: ${romanianTypes[subtype] || subtype}` : romanianTypes[productType])
+          : (kind === "hardware" ? `Hardware \u00b7 ${subtype}` : `${productType} door`);
+        document.getElementById("product-name").textContent = displayName;
+        document.getElementById("product-description").textContent = language === "ro"
+          ? (kind === "hardware" ? `Accesoriul ${displayName} ofer\u0103 func\u021bionalitate fiabil\u0103 \u0219i un finisaj atent.` : `Modelul ${displayName} \u00eembin\u0103 un design atent cu func\u021bionalitatea de zi cu zi.`)
+          : info[0];
+        document.getElementById("product-material").textContent = language === "ro" ? (kind === "hardware" ? "Metal cu finisaj durabil" : "Materiale atent alese, cu finisaj durabil") : info[1];
+        document.getElementById("product-use").textContent = language === "ro" ? (kind === "hardware" ? "Potrivit pentru u\u0219i \u0219i alte proiecte de amenajare" : "Potrivit\u0103 pentru locuin\u021be, dar \u0219i pentru spa\u021bii comerciale") : info[2];
+        document.getElementById("product-features").textContent = language === "ro" ? (kind === "hardware" ? "Design practic \u0219i instalare u\u0219oar\u0103" : "Design practic, finisaj atent \u0219i u\u0219or de \u00eentre\u021binut") : info[3];
+        document.getElementById("product-price").textContent = `$${price}`;
+        if (kind === "hardware" && language !== "ro") document.querySelector(".product-cta").textContent = "Add to cart";
+        const options = document.getElementById("dimensions-options");
+        const selected = document.getElementById("selected-dimension");
+        if (kind === "hardware") document.getElementById("dimensions-row").hidden = true;
+        else (dimensions[productType] || dimensions["Interior panel"]).forEach((size, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "dimension-button";
+          button.textContent = size;
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => {
+            options.querySelectorAll(".dimension-button").forEach(item => {
+              item.classList.remove("selected");
+              item.setAttribute("aria-pressed", "false");
+            });
+            button.classList.add("selected");
+            button.setAttribute("aria-pressed", "true");
+            selected.value = size;
+          });
+          options.appendChild(button);
+
+        });
+        const action = document.querySelector(".product-cta");
+        action.addEventListener("click", event => {
+          event.preventDefault();
+          if (kind !== "hardware" && !selected.value) {
+            options.querySelector(".dimension-button")?.focus();
+            return;
+          }
+
+          window.parent.postMessage({
+            type: "add-to-cart",
+            name,
+            dimension: selected.value || ""
+          }, "*");
+        });
+
+        document.getElementById("back-to-doors").addEventListener("click", event => {
+          event.preventDefault();
+          window.parent.postMessage({ type: "close-product-window" }, "*");
+        });
+      }
+    </script>
+  </body>
+</html>

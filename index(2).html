@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>OpenDoors</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="style(1).css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="auth-config.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="header-brand">
+        <span class="logo">OpenDoors</span>
+        <button class="about-button sign-in-button" id="login-button">Log in</button>
+        <a class="button about-button" id="about-button" href="about.html">About Us</a>
+        <a class="button about-button" id="contact-button" href="#site-footer">Contact</a>
+      </div>
+      <div class="header-actions">
+        <button class="header-icon-button" id="search-button" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        </button>
+        <button class="header-icon-button" id="favorites-button" aria-label="Favorites">
+          <span id="favorite-count" aria-live="polite">0</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>
+        </button>
+        <button id="cb" aria-label="Open cart"><span id="n" aria-live="polite">0</span><svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg></button>
+        <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option></select></label>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>The right door for every opening</h1>
+        <p>Explore interior, exterior, sliding, glass, and garage doors for your home.</p>
+      </div>
+      <div class="hero-gallery" aria-hidden="true">
+        <img class="hero-sample hero-sample--far-left" src="hero-images/hero-door-1.png" alt="">
+        <img class="hero-sample hero-sample--left" src="hero-images/hero-door-2.png" alt="">
+        <img class="hero-sample hero-sample--center" src="hero-images/hero-door-3.png" alt="">
+        <img class="hero-sample hero-sample--right" src="hero-images/hero-door-4.png" alt="">
+        <img class="hero-sample hero-sample--far-right" src="hero-images/hero-door-5.png" alt="">
+      </div>
+    </section>
+
+    <main id="shop">
+      <h2 id="catalog-title">Doors &amp; hardware</h2>
+      <div class="catalog-tools">
+        <label class="catalog-search"><span id="catalog-search-label">Search products</span><input id="catalog-search" type="search" placeholder="Name, type, or style"></label>
+        <label class="price-filter"><span id="min-price-label">Min price</span><input id="price-min" type="number" min="0" inputmode="numeric" placeholder="$0"></label>
+        <label class="price-filter"><span id="max-price-label">Max price</span><input id="price-max" type="number" min="0" inputmode="numeric" placeholder="No limit"></label>
+        <label class="sort-filter"><span id="sort-label">Sort by</span><select id="product-sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name</option></select></label>
+        <button class="catalog-clear" id="clear-filters" type="button">Clear</button>
+      </div>
+      <p id="results-count" aria-live="polite"></p>
+      <div class="f" id="f"></div>
+      <div class="g" id="g"></div>
+    </main>
+
+    <div class="login-overlay" id="login-overlay" hidden>
+      <section class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <button class="o login-close" id="close-login" aria-label="Close">&times;</button>
+        <p class="eyebrow" id="login-eyebrow">OPENDOORS ACCOUNT</p><h2 id="login-title">Welcome back</h2>
+        <p id="login-description">Sign in to keep your favorite designs close.</p>
+        <form id="login-form"><label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters"><button id="login-submit" type="submit">Continue</button><button class="login-sign-in" id="login-sign-in" type="button">New here? Create an account</button><small id="login-message" aria-live="polite">Use your email and a password with at least 6 characters.</small></form>
+      </section>
+    </div>
+
+    <aside id="cart">
+      <div class="h">
+        <h2>Your cart</h2>
+        <button class="o" id="x">Close</button>
+      </div>
+      <div id="items"></div>
+      <div class="t">
+        <span>Total</span>
+        <b id="tot">$0</b>
+      </div>
+      <button id="co">Checkout</button>
+      <div id="msg"></div>
+    </aside>
+
+    <aside id="favorites">
+      <div class="h">
+        <h2>Favorites</h2>
+        <button class="o" id="close-favorites">Close</button>
+      </div>
+      <div id="favorite-items"></div>
+    </aside>
+
+    <div id="product-window" class="product-window" hidden>
+      <button class="o" id="close-product-window" aria-label="Close product details">×</button>
+      <iframe id="product-frame" title="Product details"></iframe>
+    </div>
+
+    <div id="search-window" class="search-window" hidden>
+      <button class="o search-close" id="close-search-window" aria-label="Close search">×</button>
+      <div class="search-content">
+        <h2>Search products</h2>
+        <label for="search-input">Find the right product</label>
+        <input id="search-input" type="search" placeholder="Search products by name or category..." autocomplete="off">
+        <div id="search-results" class="search-results" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <footer id="site-footer">
+      <div class="footer-contact">
+        <ul>
+          <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
+          <li><a href="mailto:info@opendoors.com">info@opendoors.com</a></li>
+          <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+        </ul>
+      </div>
+      <nav class="social-links" aria-label="Social media">
+        <a href="https://www.tiktok.com/@sebi11wx" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.5 3c.4 2.2 1.7 3.5 3.8 3.7v3.1a8.6 8.6 0 0 1-3.8-1.1v6.2a5.1 5.1 0 1 1-4.4-5.1v3.2a2 2 0 1 0 1.4 1.9V3h3z" />
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/sebi13wx/" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" class="fill" />
+          </svg>
+        </a>
+        <a href="https://github.com/sebi11wx" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.7 9.7 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" />
+          </svg>
+        </a>
+      </nav>
+    </footer>
+
+    <script>
+      const P = [
+        ["Oak Classic Panel", "Interior", 240, "doors/door-001.svg", "Interior panel", "door", "U\u0219\u0103 de interior cu panouri din stejar"],
+        ["Walnut Classic Panel", "Interior", 258, "doors/door-002.svg", "Interior panel", "door", "U\u0219\u0103 de interior cu panouri din nuc"],
+        ["Ivory Classic Panel", "Interior", 276, "doors/door-003.svg", "Interior panel", "door", "U\u0219\u0103 de interior cu panouri \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Classic Panel", "Interior", 294, "doors/door-004.svg", "Interior panel", "door", "U\u0219\u0103 de interior cu panouri \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Classic Panel", "Interior", 312, "doors/door-005.svg", "Interior panel", "door", "U\u0219\u0103 de interior cu panouri \u00een nuan\u021ba de gri antracit"],
+        ["Oak Modern Flush", "Interior", 315, "doors/door-011.svg", "Flush interior", "door", "U\u0219\u0103 plan\u0103 de interior din stejar"],
+        ["Walnut Modern Flush", "Interior", 333, "doors/door-012.svg", "Flush interior", "door", "U\u0219\u0103 plan\u0103 de interior din nuc"],
+        ["Ivory Modern Flush", "Interior", 351, "doors/door-013.svg", "Flush interior", "door", "U\u0219\u0103 plan\u0103 de interior \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Modern Flush", "Interior", 369, "doors/door-014.svg", "Flush interior", "door", "U\u0219\u0103 plan\u0103 de interior \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Modern Flush", "Interior", 387, "doors/door-015.svg", "Flush interior", "door", "U\u0219\u0103 plan\u0103 de interior \u00een nuan\u021ba de gri antracit"],
+        ["Oak French Lite", "Interior", 390, "doors/door-021.svg", "French double", "door", "U\u0219\u0103 fran\u021buzeasc\u0103 dubl\u0103 din stejar"],
+        ["Walnut French Lite", "Interior", 408, "doors/door-022.svg", "French double", "door", "U\u0219\u0103 fran\u021buzeasc\u0103 dubl\u0103 din nuc"],
+        ["Ivory French Lite", "Interior", 426, "doors/door-023.svg", "French double", "door", "U\u0219\u0103 fran\u021buzeasc\u0103 dubl\u0103 \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage French Lite", "Interior", 444, "doors/door-024.svg", "French double", "door", "U\u0219\u0103 fran\u021buzeasc\u0103 dubl\u0103 \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal French Lite", "Interior", 462, "doors/door-025.svg", "French double", "door", "U\u0219\u0103 fran\u021buzeasc\u0103 dubl\u0103 \u00een nuan\u021ba de gri antracit"],
+        ["Oak Rustic Barn", "Exterior", 465, "doors/door-031.svg", "Barn sliding", "door", "U\u0219\u0103 glisant\u0103 tip hambar din stejar"],
+        ["Walnut Rustic Barn", "Exterior", 483, "doors/door-032.svg", "Barn sliding", "door", "U\u0219\u0103 glisant\u0103 tip hambar din nuc"],
+        ["Ivory Rustic Barn", "Exterior", 501, "doors/door-033.svg", "Barn sliding", "door", "U\u0219\u0103 glisant\u0103 tip hambar \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Rustic Barn", "Exterior", 519, "doors/door-034.svg", "Barn sliding", "door", "U\u0219\u0103 glisant\u0103 tip hambar \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Rustic Barn", "Exterior", 537, "doors/door-035.svg", "Barn sliding", "door", "U\u0219\u0103 glisant\u0103 tip hambar \u00een nuan\u021ba de gri antracit"],
+        ["Oak Panorama", "Exterior", 540, "doors/door-041.svg", "Glass sliding", "door", "U\u0219\u0103 glisant\u0103 cu ram\u0103 din stejar \u0219i panouri din sticl\u0103"],
+        ["Walnut Panorama", "Exterior", 558, "doors/door-042.svg", "Glass sliding", "door", "U\u0219\u0103 glisant\u0103 cu ram\u0103 din nuc \u0219i panouri din sticl\u0103"],
+        ["Ivory Panorama", "Exterior", 576, "doors/door-043.svg", "Glass sliding", "door", "U\u0219\u0103 glisant\u0103 din sticl\u0103 \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Panorama", "Exterior", 594, "doors/door-044.svg", "Glass sliding", "door", "U\u0219\u0103 glisant\u0103 din sticl\u0103 \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Panorama", "Exterior", 612, "doors/door-045.svg", "Glass sliding", "door", "U\u0219\u0103 glisant\u0103 din sticl\u0103 \u00een nuan\u021ba de gri antracit"],
+        ["Oak Signature Pivot", "Exterior", 615, "doors/door-051.svg", "Pivot entry", "door", "U\u0219\u0103 de intrare pivotant\u0103 din stejar"],
+        ["Walnut Signature Pivot", "Exterior", 633, "doors/door-052.svg", "Pivot entry", "door", "U\u0219\u0103 de intrare pivotant\u0103 din nuc"],
+        ["Ivory Signature Pivot", "Exterior", 651, "doors/door-053.svg", "Pivot entry", "door", "U\u0219\u0103 de intrare pivotant\u0103 \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Signature Pivot", "Exterior", 669, "doors/door-054.svg", "Pivot entry", "door", "U\u0219\u0103 de intrare pivotant\u0103 \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Signature Pivot", "Exterior", 687, "doors/door-055.svg", "Pivot entry", "door", "U\u0219\u0103 de intrare pivotant\u0103 \u00een nuan\u021ba de gri antracit"],
+        ["Oak Secureline", "Exterior", 690, "doors/door-061.svg", "Security entry", "door", "U\u0219\u0103 de intrare securizat\u0103 din stejar"],
+        ["Walnut Secureline", "Exterior", 708, "doors/door-062.svg", "Security entry", "door", "U\u0219\u0103 de intrare securizat\u0103 din nuc"],
+        ["Ivory Secureline", "Exterior", 726, "doors/door-063.svg", "Security entry", "door", "U\u0219\u0103 de intrare securizat\u0103 \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Secureline", "Exterior", 744, "doors/door-064.svg", "Security entry", "door", "U\u0219\u0103 de intrare securizat\u0103 \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Secureline", "Exterior", 762, "doors/door-065.svg", "Security entry", "door", "U\u0219\u0103 de intrare securizat\u0103 \u00een nuan\u021ba de gri antracit"],
+        ["Oak Heritage Sectional", "Exterior", 765, "doors/door-071.svg", "Garage sectional", "door", "U\u0219\u0103 sec\u021bional\u0103 de garaj din stejar"],
+        ["Walnut Heritage Sectional", "Exterior", 783, "doors/door-072.svg", "Garage sectional", "door", "U\u0219\u0103 sec\u021bional\u0103 de garaj din nuc"],
+        ["Ivory Heritage Sectional", "Exterior", 801, "doors/door-073.svg", "Garage sectional", "door", "U\u0219\u0103 sec\u021bional\u0103 de garaj \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Heritage Sectional", "Exterior", 819, "doors/door-074.svg", "Garage sectional", "door", "U\u0219\u0103 sec\u021bional\u0103 de garaj \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Heritage Sectional", "Exterior", 837, "doors/door-075.svg", "Garage sectional", "door", "U\u0219\u0103 sec\u021bional\u0103 de garaj \u00een nuan\u021ba de gri antracit"],
+        ["Oak Spacefold", "Interior", 840, "doors/door-081.svg", "Folding interior", "door", "U\u0219\u0103 pliant\u0103 de interior din stejar"],
+        ["Walnut Spacefold", "Interior", 858, "doors/door-082.svg", "Folding interior", "door", "U\u0219\u0103 pliant\u0103 de interior din nuc"],
+        ["Ivory Spacefold", "Interior", 876, "doors/door-083.svg", "Folding interior", "door", "U\u0219\u0103 pliant\u0103 de interior \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Spacefold", "Interior", 894, "doors/door-084.svg", "Folding interior", "door", "U\u0219\u0103 pliant\u0103 de interior \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Spacefold", "Interior", 912, "doors/door-085.svg", "Folding interior", "door", "U\u0219\u0103 pliant\u0103 de interior \u00een nuan\u021ba de gri antracit"],
+        ["Oak Cottage Dutch", "Exterior", 915, "doors/door-091.svg", "Dutch exterior", "door", "U\u0219\u0103 olandez\u0103 de exterior din stejar"],
+        ["Walnut Cottage Dutch", "Exterior", 933, "doors/door-092.svg", "Dutch exterior", "door", "U\u0219\u0103 olandez\u0103 de exterior din nuc"],
+        ["Ivory Cottage Dutch", "Exterior", 951, "doors/door-093.svg", "Dutch exterior", "door", "U\u0219\u0103 olandez\u0103 de exterior \u00een nuan\u021ba filde\u0219ului"],
+        ["Sage Cottage Dutch", "Exterior", 969, "doors/door-094.svg", "Dutch exterior", "door", "U\u0219\u0103 olandez\u0103 de exterior \u00een nuan\u021ba de verde salvie"],
+        ["Charcoal Cottage Dutch", "Exterior", 987, "doors/door-095.svg", "Dutch exterior", "door", "U\u0219\u0103 olandez\u0103 de exterior \u00een nuan\u021ba de gri antracit"],
+        ["Brushed Brass Arc Handle", "Hardware", 31, "hardware/hardware-001.svg", "Handles", "hardware", "M\u00e2ner arcuit, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Grove Handle", "Hardware", 44, "hardware/hardware-002.svg", "Handles", "hardware", "M\u00e2ner texturat, cu finisaj negru mat"],
+        ["Polished Chrome Forma Handle", "Hardware", 57, "hardware/hardware-003.svg", "Handles", "hardware", "M\u00e2ner sculptat, cu finisaj cromat lustruit"],
+        ["Satin Nickel Luna Handle", "Hardware", 70, "hardware/hardware-004.svg", "Handles", "hardware", "M\u00e2ner Luna, cu finisaj din nichel satinat"],
+        ["Antique Bronze Sculpt Handle", "Hardware", 83, "hardware/hardware-005.svg", "Handles", "hardware", "M\u00e2ner ornamental, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Round Knob", "Hardware", 96, "hardware/hardware-006.svg", "Knobs", "hardware", "Buton rotund, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Mushroom Knob", "Hardware", 109, "hardware/hardware-007.svg", "Knobs", "hardware", "Buton \u00een form\u0103 de ciuperc\u0103, cu finisaj negru mat"],
+        ["Polished Chrome Fluted Knob", "Hardware", 122, "hardware/hardware-008.svg", "Knobs", "hardware", "Buton canelat, cu finisaj cromat lustruit"],
+        ["Satin Nickel Octagonal Knob", "Hardware", 135, "hardware/hardware-009.svg", "Knobs", "hardware", "Buton octogonal, cu finisaj din nichel satinat"],
+        ["Antique Bronze Porcelain Knob", "Hardware", 30, "hardware/hardware-010.svg", "Knobs", "hardware", "Buton din por\u021belan, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Butt Hinge", "Hardware", 43, "hardware/hardware-011.svg", "Hinges", "hardware", "Balama dreapt\u0103, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Ball Bearing Hinge", "Hardware", 56, "hardware/hardware-012.svg", "Hinges", "hardware", "Balama cu rulment, cu finisaj negru mat"],
+        ["Polished Chrome Concealed Hinge", "Hardware", 69, "hardware/hardware-013.svg", "Hinges", "hardware", "Balama ascuns\u0103, cu finisaj cromat lustruit"],
+        ["Satin Nickel Adjustable Hinge", "Hardware", 82, "hardware/hardware-014.svg", "Hinges", "hardware", "Balama reglabil\u0103, cu finisaj din nichel satinat"],
+        ["Antique Bronze Flush Hinge", "Hardware", 95, "hardware/hardware-015.svg", "Hinges", "hardware", "Balama plan\u0103, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Deadbolt Lock", "Hardware", 108, "hardware/hardware-016.svg", "Locks", "hardware", "\u00cencuietoare cu z\u0103vor, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Mortise Lock", "Hardware", 121, "hardware/hardware-017.svg", "Locks", "hardware", "\u00cencuietoare \u00eencastrat\u0103, cu finisaj negru mat"],
+        ["Polished Chrome Privacy Lock", "Hardware", 134, "hardware/hardware-018.svg", "Locks", "hardware", "\u00cencuietoare pentru intimitate, cu finisaj cromat lustruit"],
+        ["Satin Nickel Passage Lock", "Hardware", 29, "hardware/hardware-019.svg", "Locks", "hardware", "\u00cencuietoare de trecere, cu finisaj din nichel satinat"],
+        ["Antique Bronze Keyed Entry Lock", "Hardware", 42, "hardware/hardware-020.svg", "Locks", "hardware", "\u00cencuietoare cu cheie, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Tubular Latche", "Hardware", 55, "hardware/hardware-021.svg", "Latches", "hardware", "Z\u0103vor tubular, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Roller Latche", "Hardware", 68, "hardware/hardware-022.svg", "Latches", "hardware", "Z\u0103vor cu rol\u0103, cu finisaj negru mat"],
+        ["Polished Chrome Magnetic Latche", "Hardware", 81, "hardware/hardware-023.svg", "Latches", "hardware", "Z\u0103vor magnetic, cu finisaj cromat lustruit"],
+        ["Satin Nickel Privacy Latche", "Hardware", 94, "hardware/hardware-024.svg", "Latches", "hardware", "Z\u0103vor pentru intimitate, cu finisaj din nichel satinat"],
+        ["Antique Bronze Cabinet Latche", "Hardware", 107, "hardware/hardware-025.svg", "Latches", "hardware", "Z\u0103vor pentru mobilier, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Square Bar Pull Handle", "Hardware", 120, "hardware/hardware-026.svg", "Pull Handles", "hardware", "M\u00e2ner de tragere cu bar\u0103 p\u0103trat\u0103, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Round Bar Pull Handle", "Hardware", 133, "hardware/hardware-027.svg", "Pull Handles", "hardware", "M\u00e2ner de tragere cu bar\u0103 rotund\u0103, cu finisaj negru mat"],
+        ["Polished Chrome Back to Back Pull Handle", "Hardware", 28, "hardware/hardware-028.svg", "Pull Handles", "hardware", "M\u00e2ner de tragere cu prindere pe ambele fe\u021be, cu finisaj cromat lustruit"],
+        ["Satin Nickel Recessed Pull Handle", "Hardware", 41, "hardware/hardware-029.svg", "Pull Handles", "hardware", "M\u00e2ner de tragere \u00eencastrat, cu finisaj din nichel satinat"],
+        ["Antique Bronze D Pull Pull Handle", "Hardware", 54, "hardware/hardware-030.svg", "Pull Handles", "hardware", "M\u00e2ner de tragere \u00een form\u0103 de D, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Floor Mount Door Stop", "Hardware", 67, "hardware/hardware-031.svg", "Door Stops", "hardware", "Opritor de u\u0219\u0103 de podea, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Wall Mount Door Stop", "Hardware", 80, "hardware/hardware-032.svg", "Door Stops", "hardware", "Opritor de u\u0219\u0103 de perete, cu finisaj negru mat"],
+        ["Polished Chrome Magnetic Door Stop", "Hardware", 93, "hardware/hardware-033.svg", "Door Stops", "hardware", "Opritor de u\u0219\u0103 magnetic, cu finisaj cromat lustruit"],
+        ["Satin Nickel Dome Door Stop", "Hardware", 106, "hardware/hardware-034.svg", "Door Stops", "hardware", "Opritor de u\u0219\u0103 tip dom, cu finisaj din nichel satinat"],
+        ["Antique Bronze Cylinder Door Stop", "Hardware", 119, "hardware/hardware-035.svg", "Door Stops", "hardware", "Opritor de u\u0219\u0103 cilindric, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Compact Closer", "Hardware", 132, "hardware/hardware-036.svg", "Closers", "hardware", "Amortizor de u\u0219\u0103 compact, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Overhead Closer", "Hardware", 27, "hardware/hardware-037.svg", "Closers", "hardware", "Amortizor de u\u0219\u0103 montat deasupra, cu finisaj negru mat"],
+        ["Polished Chrome Concealed Closer", "Hardware", 40, "hardware/hardware-038.svg", "Closers", "hardware", "Amortizor de u\u0219\u0103 ascuns, cu finisaj cromat lustruit"],
+        ["Satin Nickel Heavy Duty Closer", "Hardware", 53, "hardware/hardware-039.svg", "Closers", "hardware", "Amortizor de u\u0219\u0103 pentru uz intens, cu finisaj din nichel satinat"],
+        ["Antique Bronze Adjustable Closer", "Hardware", 66, "hardware/hardware-040.svg", "Closers", "hardware", "Amortizor de u\u0219\u0103 reglabil, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Single Robe Hook", "Hardware", 79, "hardware/hardware-041.svg", "Hooks", "hardware", "C\u00e2rlig simplu pentru halat, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Double Robe Hook", "Hardware", 92, "hardware/hardware-042.svg", "Hooks", "hardware", "C\u00e2rlig dublu pentru halat, cu finisaj negru mat"],
+        ["Polished Chrome Coat Hook", "Hardware", 105, "hardware/hardware-043.svg", "Hooks", "hardware", "C\u00e2rlig pentru haine, cu finisaj cromat lustruit"],
+        ["Satin Nickel Hat and Coat Hook", "Hardware", 118, "hardware/hardware-044.svg", "Hooks", "hardware", "C\u00e2rlig pentru p\u0103l\u0103rii \u0219i haine, cu finisaj din nichel satinat"],
+        ["Antique Bronze Utility Hook", "Hardware", 131, "hardware/hardware-045.svg", "Hooks", "hardware", "C\u00e2rlig utilitar, cu finisaj din bronz antichizat"],
+        ["Brushed Brass Round Keyhole Escutcheon", "Hardware", 26, "hardware/hardware-046.svg", "Escutcheons", "hardware", "Rozet\u0103 rotund\u0103 cu gaur\u0103 pentru cheie, cu finisaj din alam\u0103 periat\u0103"],
+        ["Matte Black Square Keyhole Escutcheon", "Hardware", 39, "hardware/hardware-047.svg", "Escutcheons", "hardware", "Rozet\u0103 p\u0103trat\u0103 cu gaur\u0103 pentru cheie, cu finisaj negru mat"],
+        ["Polished Chrome Euro Profile Escutcheon", "Hardware", 52, "hardware/hardware-048.svg", "Escutcheons", "hardware", "Rozet\u0103 cu profil Euro, cu finisaj cromat lustruit"],
+        ["Satin Nickel Privacy Turn Escutcheon", "Hardware", 65, "hardware/hardware-049.svg", "Escutcheons", "hardware", "Rozet\u0103 cu buton de blocare, cu finisaj din nichel satinat"],
+        ["Antique Bronze Slim Round Escutcheon", "Hardware", 78, "hardware/hardware-050.svg", "Escutcheons", "hardware", "Rozet\u0103 rotund\u0103 sub\u021bire, cu finisaj din bronz antichizat"]
+      ];
+
+      const $ = i => document.getElementById(i);
+      let cat = "All";
+      let cart = {};
+      let cartDimensions = {};
+      let favorites = new Set(JSON.parse(localStorage.getItem("opendoors-wishlist") || "[]").map(name => name.replace(/\s+\d+$/, "")));
+
+      const svg = (t, c) => {
+        const s = 'stroke="#0003" stroke-width="1.5"';
+        const g = t == "Glass" || t == "Sliding" && c[1] == "c"
+          ? "#cfe0e6"
+          : null;
+        let b = `<rect x="22" y="8" width="76" height="144" fill="#0002"/><rect x="26" y="12" width="68" height="136" fill="${c}" ${s}/>`;
+
+        if (t == "Garage") {
+          b = `<rect x="10" y="30" width="100" height="110" fill="${c}" ${s}/>` +
+            [0, 1, 2, 3].map(i =>
+              `<line x1="10" x2="110" y1="${57 + i * 27}" y2="${57 + i * 27}" ${s}/>`
+            ).join("");
+        } else if (t == "Sliding") {
+          b += `<line x1="60" x2="60" y1="12" y2="148" ${s}/><rect x="30" y="20" width="26" height="120" fill="#fff4" ${s}/><rect x="64" y="20" width="26" height="120" fill="#fff4" ${s}/>`;
+        } else if (t == "Glass") {
+          b += `<rect x="34" y="20" width="52" height="50" fill="#fff6" ${s}/><rect x="34" y="78" width="52" height="60" fill="#fff6" ${s}/>`;
+        } else {
+          b += `<rect x="34" y="20" width="52" height="52" fill="none" ${s}/><rect x="34" y="82" width="52" height="56" fill="none" ${s}/>`;
+        }
+
+        return `<svg viewBox="0 0 120 160">${b}${t == "Garage" ? "" : '<circle cx="84" cy="82" r="3.5" fill="#c9a24a"/>'}</svg>`;
+      };
+
+      const roTypes = {"All":"Toate produsele","Interior":"U\u0219i de interior","Exterior":"U\u0219i de exterior","Hardware":"Feronerie","Handles":"M\u00e2nere","Knobs":"Butoane de u\u0219\u0103","Hinges":"Balamale","Locks":"\u00cencuietori","Latches":"Z\u0103voare","Pull Handles":"M\u00e2nere tip bar\u0103","Door Stops":"Opritoare de u\u0219\u0103","Closers":"Amortizoare","Hooks":"C\u00e2rlige","Escutcheons":"Rozete","Interior panel":"U\u0219i cu panouri","Flush interior":"U\u0219i plane","French double":"U\u0219i duble \u00een stil fran\u021buzesc","Barn sliding":"U\u0219i glisante de tip hambar","Glass sliding":"U\u0219i glisante din sticl\u0103","Pivot entry":"U\u0219i de intrare cu pivot","Security entry":"U\u0219i de intrare antiefrac\u021bie","Garage sectional":"U\u0219i sec\u021bionale de garaj","Folding interior":"U\u0219i interioare pliabile","Dutch exterior":"U\u0219i olandeze pentru exterior"};
+      let currentLanguage = "en";
+      function productUrl(p) {
+        return "product.html?name=" + encodeURIComponent(p[0]) + "&roName=" + encodeURIComponent(p[6] || p[0]) + "&type=" + encodeURIComponent(p[1]) + "&price=" + p[2] + "&image=" + encodeURIComponent(p[3]) + "&lang=" + currentLanguage + "&kind=" + (p[5] || "door") + "&subtype=" + encodeURIComponent(p[4] || "");
+      }
+
+      function displayNameFor(name) { const item = P.find(p => p[0] === name); return currentLanguage === "ro" && item ? (item[6] || name) : name; }
+      function show() {
+        $("favorite-count").textContent = favorites.size;
+        $("f").innerHTML = ["All", ...new Set(P.map(p => p[1]))]
+          .map(c => '<button class="' + (c === cat ? "on" : "") + '" data-c="' + c + '">' + (currentLanguage === "ro" ? roTypes[c] : (c === "All" ? "All products" : c)) + '</button>')
+          .join("");
+        const query = $("catalog-search").value.trim().toLowerCase();
+        const minValue = $("price-min").value;
+        const maxValue = $("price-max").value;
+        const min = minValue === "" ? 0 : Number(minValue);
+        const max = maxValue === "" ? Infinity : Number(maxValue);
+        let products = P.filter(p => cat === "All" || p[1] === cat)
+          .filter(p => !query || (p[0] + " " + (p[6] || "") + " " + p[1] + " " + (p[4] || "") + " " + roTypes[p[1]] + " " + roTypes[p[4] || ""]).toLowerCase().includes(query))
+          .filter(p => p[2] >= min && p[2] <= max);
+        const sort = $("product-sort").value;
+        if (sort === "low") products.sort((a,b) => a[2]-b[2]);
+        if (sort === "high") products.sort((a,b) => b[2]-a[2]);
+        if (sort === "name") products.sort((a,b) => (currentLanguage === "ro" ? a[6] : a[0]).localeCompare(currentLanguage === "ro" ? b[6] : b[0]));
+        $("results-count").textContent = currentLanguage === "ro" ? products.length + " produse" : products.length + " products";
+        $("g").innerHTML = products.map(p => {
+          const saved = favorites.has(p[0]);
+          const productId = p[0];
+          const title = currentLanguage === "ro" ? (p[6] || p[0]) : p[0];
+          const typeName = p[4] || p[1];
+          const typeText = currentLanguage === "ro" ? roTypes[typeName] : typeName;
+          const imageAlt = title + " " + (currentLanguage === "ro" ? (p[5] === "hardware" ? "feronerie" : "u\u0219\u0103") : (p[5] === "hardware" ? "hardware" : "door"));
+          const favoriteLabel = currentLanguage === "ro" ? (saved ? "Elimin\u0103 " + title + " din favorite" : "Adaug\u0103 " + title + " la favorite") : (saved ? "Remove " + title + " from favorites" : "Add " + title + " to favorites");
+          const addLabel = currentLanguage === "ro" ? "Adaug\u0103 " + title + " \u00een co\u0219" : "Add " + title + " to cart";
+          return '<div class="c"><button class="favorite-button' + (saved ? " saved" : "") + '" data-favorite="' + productId + '" aria-label="' + favoriteLabel + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button><a class="product-link" href="' + productUrl(p) + '"><img src="' + p[3] + '" alt="' + imageAlt + '" loading="lazy"><div><h3>' + title + '</h3><small>' + typeText + '</small></div></a><div class="p"><b>$' + p[2] + '</b><button class="add-to-cart" data-a="' + productId + '" aria-label="' + addLabel + '"><svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg></button></div></div>';
+        }).join("");
+      }
+
+      function showSearchResults(query = "") {
+        const term = query.trim().toLowerCase();
+        if (!term) {
+          $("search-results").innerHTML = "";
+          return;
+        }
+
+        const results = P.filter(p =>
+          (p[0] + " " + (p[6] || "")).toLowerCase().includes(term) || p[1].toLowerCase().includes(term) || String(p[4] || "").toLowerCase().includes(term) || String(roTypes[p[1]] || "").toLowerCase().includes(term) || String(roTypes[p[4] || ""] || "").toLowerCase().includes(term)
+        );
+
+        $("search-results").innerHTML = results.length
+          ? results.map(p => `<a class="search-result product-link" href="product.html?name=${encodeURIComponent(p[0])}&type=${encodeURIComponent(p[1])}&price=${p[2]}&image=${encodeURIComponent(p[3])}&roName=${encodeURIComponent(p[6] || p[0])}&lang=${currentLanguage}&kind=${p[5] || "door"}&subtype=${encodeURIComponent(p[4] || "")}"><span><strong>${currentLanguage === "ro" ? p[6] : p[0]}</strong><small>${currentLanguage === "ro" ? roTypes[p[4] || p[1]] : (p[4] || p[1])}</small></span><b>$${p[2]}</b></a>`).join("")
+          : (currentLanguage === "ro" ? "<p>Nu am g\u0103sit produse care s\u0103 corespund\u0103 c\u0103ut\u0103rii.</p>" : "<p>No products match your search.</p>");
+      }
+
+      function draw() {
+        const k = Object.keys(cart);
+
+        $("n").textContent = k.reduce((s, n) => s + cart[n], 0);
+        $("items").innerHTML = k.length
+          ? k.map(n => `<div class="i"><span>${displayNameFor(n)}${cartDimensions[n] ? `<small>${cartDimensions[n]}</small>` : ""}</span><span><button class="o" data-m="${n}">-</button> ${cart[n]} <button class="o" data-a="${n}">+</button></span><b>$${cart[n] * P.find(p => p[0] == n)[2]}</b></div>`).join("")
+          : (currentLanguage === "ro" ? "<p>Co\u0219ul este gol. Alege un produs pentru a \u00eencepe.</p>" : "<p>Your cart is empty. Add a product to start.</p>");
+        $("tot").textContent = "$" + k.reduce((s, n) => s + cart[n] * P.find(p => p[0] == n)[2], 0);
+      }
+
+      function drawFavorites() {
+        const items = P.filter(p => favorites.has(p[0]));
+        $("favorite-items").innerHTML = items.length
+          ? items.map(p => `<div class="favorite-item"><a class="product-link" href="product.html?name=${encodeURIComponent(p[0])}&type=${encodeURIComponent(p[1])}&price=${p[2]}&image=${encodeURIComponent(p[3])}&roName=${encodeURIComponent(p[6] || p[0])}&lang=${currentLanguage}&kind=${p[5] || "door"}&subtype=${encodeURIComponent(p[4] || "")}"><span>${currentLanguage === "ro" ? p[6] : p[0]}<small>${currentLanguage === "ro" ? roTypes[p[4] || p[1]] : (p[4] || p[1])}</small></span></a><button class="o" data-remove-favorite="${p[0]}" aria-label="${currentLanguage === "ro" ? "Elimin\u0103 " + p[6] + " din favorite" : "Remove " + p[0] + " from favorites"}">×</button></div>`).join("")
+          : (currentLanguage === "ro" ? "<p>Nu ai ad\u0103ugat \u00eenc\u0103 produse la favorite.</p>" : "<p>No favorite products yet.</p>");
+      }
+
+      document.addEventListener("click", e => {
+        const d = e.target.dataset;
+        const productLink = e.target.closest(".product-link");
+        const favoriteButton = e.target.closest(".favorite-button");
+
+        if (favoriteButton) {
+          const name = favoriteButton.dataset.favorite;
+          favorites.has(name) ? favorites.delete(name) : favorites.add(name);
+          localStorage.setItem("opendoors-wishlist", JSON.stringify([...favorites]));
+          show();
+          drawFavorites();
+          return;
+        }
+
+        if (d.c) {
+          cat = d.c;
+          show();
+        }
+
+        if (d.removeFavorite) {
+          favorites.delete(d.removeFavorite);
+          localStorage.setItem("opendoors-wishlist", JSON.stringify([...favorites]));
+          show();
+          drawFavorites();
+        }
+
+        if (productLink) {
+          e.preventDefault();
+          $("search-window").hidden = true;
+          $("favorites").classList.remove("open");
+          $("product-frame").src = productLink.href;
+          $("product-window").hidden = false;
+        }
+
+        if (d.a) {
+          cart[d.a] = (cart[d.a] || 0) + 1;
+          draw();
+        }
+
+        if (d.m) {
+          if (--cart[d.m] < 1) {
+            delete cart[d.m];
+          }
+          draw();
+        }
+      });
+
+      window.addEventListener("message", e => {
+        if ((e.origin !== location.origin && e.origin !== "null") || !e.data) {
+          return;
+        }
+
+        if (e.data.type === "close-product-window") {
+          $("product-window").hidden = true;
+          $("product-frame").src = "";
+          return;
+        }
+
+        if (e.data.type !== "add-to-cart") {
+          return;
+        }
+
+        cart[e.data.name] = (cart[e.data.name] || 0) + 1;
+        cartDimensions[e.data.name] = e.data.dimension;
+        draw();
+        $("product-window").hidden = true;
+        $("product-frame").src = "";
+      });
+
+      $("login-button").onclick = () => { $("login-overlay").hidden = false; $("login-email").focus(); };
+      $("close-login").onclick = () => { $("login-overlay").hidden = true; };
+      $("login-overlay").addEventListener("click", e => { if (e.target.id === "login-overlay") e.currentTarget.hidden = true; });
+      $("login-form").addEventListener("submit", e => { e.preventDefault(); $("login-message").textContent = currentLanguage === "ro" ? "Mod demonstrativ: autentificarea nu este conectat\u0103." : "Demo mode: sign-in is not connected yet."; });
+      $("login-sign-in").addEventListener("click", () => $("login-form").requestSubmit());
+      $("language-select").addEventListener("change", e => {
+        const ro = e.target.value === "ro";
+        currentLanguage = ro ? "ro" : "en";
+        localStorage.setItem("opendoors-language", currentLanguage);
+        document.documentElement.lang = currentLanguage;
+        $("login-button").textContent = ro ? "Autentificare" : "Log in";
+        $("search-button").setAttribute("aria-label", ro ? "Caut\u0103" : "Search");
+        $("favorites-button").setAttribute("aria-label", ro ? "Preferate" : "Favorites");
+        $("cb").setAttribute("aria-label", ro ? "Deschide co\u0219ul" : "Open cart");
+        $("login-password").placeholder = ro ? "Cel pu\u021bin 6 caractere" : "At least 6 characters";
+        $("login-eyebrow").textContent = ro ? "CONT OPENDOORS" : "OPENDOORS ACCOUNT";
+        $("login-message").textContent = ro ? "Mod demonstrativ. Datele nu sunt trimise nic\u0103ieri." : "Demo sign-in only. Your details are not sent anywhere.";
+        document.querySelector(".language-picker").setAttribute("aria-label", ro ? "Alege limba" : "Choose language");
+        $("close-login").setAttribute("aria-label", ro ? "\u00cenchide" : "Close");
+        $("close-search-window").setAttribute("aria-label", ro ? "\u00cenchide c\u0103utarea" : "Close search");
+        document.querySelector(".social-links").setAttribute("aria-label", ro ? "Re\u021bele sociale" : "Social media");
+        document.querySelector("#about-button").textContent = ro ? "Despre noi" : "About Us";
+        document.querySelector("#about-button").href = ro ? "about.html?lang=ro" : "about.html";
+        document.querySelector(".search-content h2").textContent = ro ? "Caut\u0103 produse" : "Search products";
+        document.querySelector(".search-content label").textContent = ro ? "G\u0103se\u0219te produsul potrivit" : "Find the right product";
+        $("search-input").placeholder = ro ? "Caut\u0103 produse dup\u0103 nume sau categorie..." : "Search products by name or category...";
+        $("catalog-search-label").textContent = ro ? "Caut\u0103 produse" : "Search products";
+        $("catalog-search").placeholder = ro ? "Nume, tip sau stil" : "Name, type, or style";
+        $("min-price-label").textContent = ro ? "Pre\u021b minim" : "Min price";
+        $("max-price-label").textContent = ro ? "Pre\u021b maxim" : "Max price";
+        $("price-max").placeholder = ro ? "F\u0103r\u0103 limit\u0103" : "No limit";
+        $("sort-label").textContent = ro ? "Sorteaz\u0103 dup\u0103" : "Sort by";
+        $("product-sort").options[0].textContent = ro ? "Recomandate" : "Featured";
+        $("product-sort").options[1].textContent = ro ? "Pre\u021b: cresc\u0103tor" : "Price: low to high";
+        $("product-sort").options[2].textContent = ro ? "Pre\u021b: descresc\u0103tor" : "Price: high to low";
+        $("product-sort").options[3].textContent = ro ? "Nume" : "Name";
+        $("clear-filters").textContent = ro ? "Reseteaz\u0103" : "Clear";
+        document.querySelector(".t span").textContent = ro ? "Total" : "Total";
+        document.querySelector(".language-picker span").textContent = ro ? "Limba" : "Language";
+        document.querySelector(".hero h1").textContent = ro ? "U\u0219a potrivit\u0103 pentru orice spa\u021biu" : "The right door for every opening";
+        document.querySelector(".hero p").textContent = ro ? "U\u0219i de interior \u0219i de exterior, u\u0219i glisante, u\u0219i din sticl\u0103 \u0219i u\u0219i de garaj." : "Explore interior, exterior, sliding, glass, and garage doors for your home.";
+        document.querySelector("#catalog-title").textContent = ro ? "U\u0219i \u0219i feronerie" : "Doors & hardware";
+        $("footer-tagline").textContent = ro ? "OpenDoors. U\u0219i \u0219i accesorii pentru fiecare locuin\u021b\u0103." : "OpenDoors. Quality doors, hardware, and fittings for every home.";
+        document.querySelector(".hero-copy .garage-style").textContent = ro ? "Vezi colec\u021bia" : "Shop doors";
+        document.querySelector("#favorites h2").textContent = ro ? "U\u0219i preferate" : "Favorites";
+        document.querySelector("#close-favorites").textContent = ro ? "\u00cenchide" : "Close";
+        document.querySelector("#cart h2").textContent = ro ? "Co\u0219ul t\u0103u" : "Your cart";
+        document.querySelector("#x").textContent = ro ? "\u00cenchide" : "Close";
+        document.querySelector("#co").textContent = ro ? "Trimite cererea" : "Checkout";
+        document.querySelector(".t span").textContent = ro ? "Total" : "Total";
+        document.querySelector("#login-title").textContent = ro ? "Bine ai revenit" : "Welcome back";
+        document.querySelector(".login-dialog > p:not(.eyebrow)").textContent = ro ? "P\u0103streaz\u0103 la \u00eendem\u00e2n\u0103 modelele tale preferate." : "Sign in to keep your favorite designs close.";
+        document.querySelector("label[for=login-email]").textContent = ro ? "Adresa de e-mail" : "Email address";
+        document.querySelector("label[for=login-password]").textContent = ro ? "Parol\u0103" : "Password";
+        document.querySelector("#login-form button[type=submit]").textContent = ro ? "Continu\u0103" : "Continue";
+        $("login-sign-in").textContent = ro ? "Autentificare" : "Sign in";
+        show(); drawFavorites(); draw(); showSearchResults($("search-input").value);
+      });
+      $("cb").onclick = () => $("cart").classList.add("open");
+      $("x").onclick = () => $("cart").classList.remove("open");
+      $("favorites-button").onclick = () => {
+        drawFavorites();
+        $("favorites").classList.add("open");
+      };
+      $("close-favorites").onclick = () => $("favorites").classList.remove("open");
+      $("search-button").onclick = () => {
+        $("search-window").hidden = false;
+        $("search-input").value = "";
+        showSearchResults();
+        $("search-input").focus();
+      };
+      $("close-search-window").onclick = () => {
+        $("search-window").hidden = true;
+      };
+      $("search-input").oninput = e => showSearchResults(e.target.value);
+      ["catalog-search", "price-min", "price-max"].forEach(id => $(id).addEventListener("input", show));
+      $("product-sort").addEventListener("change", show);
+      $("clear-filters").onclick = () => {
+        cat = "All";
+        $("catalog-search").value = "";
+        $("price-min").value = "";
+        $("price-max").value = "";
+        $("product-sort").value = "featured";
+        show();
+      };
+      $("close-product-window").onclick = () => {
+        $("product-window").hidden = true;
+        $("product-frame").src = "";
+      };
+      $("co").onclick = () => {
+        $("msg").textContent = Object.keys(cart).length
+          ? (currentLanguage === "ro" ? "Am primit solicitarea. Te vom contacta pentru confirmare." : "Order request received. We will contact you to confirm.")
+          : (currentLanguage === "ro" ? "Adaug\u0103 mai \u00eent\u00e2i un produs." : "Add a product first.");
+
+        if (Object.keys(cart).length) {
+          cart = {};
+          cartDimensions = {};
+          draw();
+        }
+      };
+
+      const startupLanguage = new URLSearchParams(location.search).get("lang") || localStorage.getItem("opendoors-language");
+      if (startupLanguage === "ro") {
+        $("language-select").value = "ro";
+        $("language-select").dispatchEvent(new Event("change"));
+      }
+      show();
+      draw();
+      drawFavorites();
+      showSearchResults();
+    </script>
+    <script src="auth.js"></script>
+  </body>
+</html>
