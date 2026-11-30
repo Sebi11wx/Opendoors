@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Your favorites - OpenDoors</title>
+    <link rel="stylesheet" href="style(1).css">
+  </head>
+  <body class="collection-page" data-collection="favorites">
+    <header>
+      <div class="header-brand"><a class="logo" href="index.html">OpenDoors</a></div>
+      <div class="header-actions">
+        <a class="button about-button" id="collection-switch" href="cart.html">Your cart</a>
+        <a class="button garage-style" id="shop-return" href="index.html#shop">Shop doors</a>
+        <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option><option value="ru">RU</option></select></label>
+      </div>
+    </header>
+    <main class="collection-main">
+      <p class="collection-eyebrow" id="collection-eyebrow">YOUR OPEN DOORS LIST</p>
+      <h1 id="collection-title">Your favorites</h1>
+      <p class="collection-intro" id="collection-intro">A closer look at the doors and hardware you have saved.</p>
+      <p class="collection-count" id="collection-count" aria-live="polite"></p>
+      <div class="collection-grid" id="collection-grid"></div>
+      <section class="collection-empty" id="collection-empty" hidden>
+        <span class="collection-empty-icon" aria-hidden="true">♡</span>
+        <h2 id="empty-title">No favorites yet</h2>
+        <p id="empty-copy">Save a door or hardware piece and it will be waiting here.</p>
+        <a class="button garage-style" id="empty-shop-link" href="index.html#shop">Explore the collection</a>
+      </section>
+    </main>
+    <footer class="site-footer" id="site-footer">
+      <div class="footer-contact">
+        <ul>
+          <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
+          <li><a href="mailto:info@opendoors.com">info@opendoors.com</a></li>
+          <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+        </ul>
+      </div>
+      <nav class="social-links" aria-label="Social media">
+        <a href="https://www.tiktok.com/@sebi11wx" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.7 3.5 3.8 3.7v3.1a8.6 8.6 0 0 1-3.8-1.1v6.2a5.1 5.1 0 1 1-4.4-5.1v3.2a2 2 0 1 0 1.4 1.9V3h3z" /></svg></a>
+        <a href="https://www.instagram.com/sebi13wx/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" class="fill" /></svg></a>
+        <a href="https://github.com/sebi11wx" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.7 9.7 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" /></svg></a>
+      </nav>
+      <p class="test-site-note" id="test-site-note">OpenDoors is a demo website. Products, prices, and orders are shown for demonstration only.</p>
+    </footer>
+    <script src="pricing.js"></script>
+    <script src="collection.js"></script>
+  </body>
+</html>

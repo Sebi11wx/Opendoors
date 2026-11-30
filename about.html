@@ -14,7 +14,7 @@
       </div>
       <div class="header-actions">
         <a class="button garage-style" id="shop-link" href="index(2).html">Shop doors</a>
-        <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option></select></label>
+        <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option><option value="ru">RU</option></select></label>
       </div>
     </header>
 
@@ -27,7 +27,7 @@
         <p id="about-third">That little workshop grew into OpenDoors, a collection of interior and exterior doors paired with hardware chosen to complete each design. We still begin with the same question: what will make this space feel just right?</p>
       </section>
     </main>
-    <footer id="site-footer">
+    <footer class="site-footer" id="site-footer">
           <div class="footer-contact">
             <ul>
               <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
@@ -54,6 +54,7 @@
               </svg>
             </a>
           </nav>
+          <p class="test-site-note" id="test-site-note">OpenDoors is a demo website. Products, prices, and orders are shown for demonstration only.</p>
         </footer>
     <script>
       const languageSelect = document.getElementById("language-select");
@@ -67,6 +68,7 @@
         document.querySelector(".language-picker").setAttribute("aria-label", ro ? roText("Alege limba") : "Choose language");
         document.getElementById("about-title").textContent = ro ? "Despre noi" : "About Us";
         document.getElementById("footer-tagline").textContent = ro ? "OpenDoors. U\u0219i \u0219i accesorii pentru fiecare locuin\u021b\u0103." : "OpenDoors. Quality doors, hardware, and fittings for every home.";
+        document.getElementById("test-site-note").textContent = ro ? "OpenDoors este un site demonstrativ. Produsele, prețurile și comenzile sunt prezentate doar în scop demonstrativ." : "OpenDoors is a demo website. Products, prices, and orders are shown for demonstration only.";
         document.querySelector(".social-links").setAttribute("aria-label", ro ? roText("Re@tele sociale") : "Social media");
         document.getElementById("story-title").textContent = ro ? "Povestea noastr\u0103" : "Our story";
         document.getElementById("about-first").textContent = ro ? "OpenDoors a luat na\u0219tere \u00eentr-un mic atelier de familie. Fiecare proiect \u00eencepea cu aceea\u0219i \u00eentrebare: ce atmosfer\u0103 ne dorim s\u0103 cre\u0103m \u00een aceast\u0103 \u00eenc\u0103pere? Fondatorii schi\u021bau modele de u\u0219i, studiau finisajele lemnului \u0219i alegeau cu grij\u0103 detaliile care fac \u00eenc\u0103perea mai primitoare." : "OpenDoors began in a small family workshop, where every new doorway started with one question: what should this room feel like? The founders sketched door designs, studied wood finishes, and carefully chose the details that make a door feel welcoming.";
@@ -74,6 +76,22 @@
         document.getElementById("about-third").textContent = ro ? "A\u0219a a luat na\u0219tere OpenDoors: o colec\u021bie de u\u0219i de interior \u0219i de exterior, al\u0103turi de feroneria potrivit\u0103 fiec\u0103rui model. \u0218i ast\u0103zi pornim de la aceea\u0219i \u00eentrebare: ce detaliu l-ar face cu adev\u0103rat potrivit pentru tine?" : "That little workshop grew into OpenDoors, a collection of interior and exterior doors paired with hardware chosen to complete each design. We still begin with the same question: what will make this space feel just right?";
         document.getElementById("shop-link").textContent = ro ? roText("Vezi colec@tia") : "Shop doors";
         document.getElementById("shop-link").href = ro ? "index(2).html?lang=ro#shop" : "index(2).html#shop";
+        if (language === "ru") {
+          document.documentElement.lang = "ru";
+          document.title = "О нас — OpenDoors";
+          document.querySelector(".language-picker span").textContent = "Язык";
+          document.querySelector(".language-picker").setAttribute("aria-label", "Выберите язык");
+          document.getElementById("about-title").textContent = "О нас";
+          document.getElementById("footer-tagline").textContent = "OpenDoors. Качественные двери, фурнитура и аксессуары для каждого дома.";
+          document.getElementById("test-site-note").textContent = "OpenDoors — демонстрационный сайт. Товары, цены и заказы представлены только для демонстрации.";
+          document.querySelector(".social-links").setAttribute("aria-label", "Социальные сети");
+          document.getElementById("story-title").textContent = "Наша история";
+          document.getElementById("about-first").textContent = "OpenDoors появилась в небольшой семейной мастерской. Каждый проект начинался с вопроса: какую атмосферу мы хотим создать в этой комнате? Основатели рисовали модели дверей, изучали отделку древесины и внимательно подбирали детали, которые делают дом уютнее.";
+          document.getElementById("about-second").textContent = "Для них дверь была не просто способом разделить комнаты. Она могла встречать гостей, пропускать свет в коридор, обеспечивать уединение или придавать дому индивидуальность.";
+          document.getElementById("about-third").textContent = "Так появилась OpenDoors — коллекция межкомнатных и входных дверей с фурнитурой, подобранной к каждой модели. И сегодня мы задаём тот же вопрос: какая деталь сделает это пространство именно вашим?";
+          document.getElementById("shop-link").textContent = "В каталог";
+          document.getElementById("shop-link").href = "index(2).html?lang=ru#shop";
+        }
       }
       languageSelect.value = new URLSearchParams(location.search).get("lang") || localStorage.getItem("opendoors-language") || "en";
       setAboutLanguage(languageSelect.value);

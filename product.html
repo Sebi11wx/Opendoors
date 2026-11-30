@@ -8,6 +8,7 @@
   </head>
   <body class="product-window-page">
     <main class="product-page">
+      <label class="language-picker product-language-picker" id="product-language-picker" aria-label="Choose language"><span>Language</span><select id="product-language-select"><option value="en">EN</option><option value="ro">RO</option><option value="ru">RU</option></select></label>
       <a class="back-link" href="index(2).html#shop" id="back-to-doors">&larr; Back to all products</a>
       <div class="product-detail">
         <img id="product-image" alt="">
@@ -26,7 +27,21 @@
         </div>
       </div>
     </main>
+    <footer class="site-footer" id="site-footer">
+      <div class="footer-contact"><ul>
+        <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
+        <li><a href="mailto:info@opendoors.com">info@opendoors.com</a></li>
+        <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+      </ul></div>
+      <nav class="social-links" aria-label="Social media">
+        <a href="https://www.tiktok.com/@sebi11wx" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.7 3.5 3.8 3.7v3.1a8.6 8.6 0 0 1-3.8-1.1v6.2a5.1 5.1 0 1 1-4.4-5.1v3.2a2 2 0 1 0 1.4 1.9V3h3z" /></svg></a>
+        <a href="https://www.instagram.com/sebi13wx/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" class="fill" /></svg></a>
+        <a href="https://github.com/sebi11wx" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.7 9.7 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" /></svg></a>
+      </nav>
+      <p class="test-site-note" id="test-site-note">OpenDoors is a demo website. Products, prices, and orders are shown for demonstration only.</p>
+    </footer>
 
+    <script src="pricing.js"></script>
     <script>
       const details = {
         "Classic Oak": ["A warm, traditional door for welcoming interior spaces.", "Solid oak veneer", "Interior rooms", "Classic oak finish, durable core, ready for painting or staining."],
@@ -46,14 +61,34 @@
       const query = new URLSearchParams(location.search);
       const name = query.get("name");
       const romanianName = query.get("roName") || name;
+      const russianName = query.get("ruName") || name;
       const type = query.get("type");
       const kind = query.get("kind") || "door";
       const subtype = query.get("subtype") || "";
       const productType = kind === "hardware" ? subtype : (subtype || type);
-      const price = query.get("price");
+      const rawPrice = Number(query.get("price"));
+      const savedProducts = (() => { try { return JSON.parse(localStorage.getItem("opendoors-products") || "[]"); } catch { return []; } })();
+      const savedProduct = savedProducts.find(product => product[0] === name);
+      const price = savedProduct && localStorage.getItem("opendoors-pricing-version") === window.OpenDoorsPricing.version
+        ? savedProduct[2]
+        : query.get("currency") === "MDL" ? rawPrice : Math.round(rawPrice * 18.3885 / 10) * 10;
       const image = query.get("image");
-      const language = query.get("lang") === "ro" ? "ro" : "en";
-      const displayName = language === "ro" ? romanianName : name;
+      const requestedLanguage = query.get("lang") || localStorage.getItem("opendoors-language") || "en";
+      const language = ["ro", "ru"].includes(requestedLanguage) ? requestedLanguage : "en";
+      document.documentElement.lang = language;
+      const languagePicker = document.getElementById("product-language-picker");
+      document.getElementById("product-language-select").value = language;
+      languagePicker.querySelector("span").textContent = language === "ru" ? "Язык" : language === "ro" ? "Limba" : "Language";
+      languagePicker.setAttribute("aria-label", language === "ru" ? "Выберите язык" : language === "ro" ? "Alege limba" : "Choose language");
+      if (window.parent !== window) languagePicker.hidden = true;
+      document.getElementById("product-language-select").addEventListener("change", event => { localStorage.setItem("opendoors-language", event.target.value); const next = new URL(location.href); next.searchParams.set("lang", event.target.value); location.href = next.toString(); });
+      if (language === "ro") {
+        document.getElementById("footer-tagline").textContent = "OpenDoors. Uși și accesorii pentru fiecare locuință.";
+        document.getElementById("test-site-note").textContent = "OpenDoors este un site demonstrativ. Produsele, prețurile și comenzile sunt prezentate doar în scop demonstrativ.";
+        document.querySelector(".social-links").setAttribute("aria-label", "Rețele sociale");
+      }
+      const embedded = window.parent !== window;
+      const displayName = language === "ru" ? russianName : language === "ro" ? romanianName : name;
       const info = kind === "hardware" ? [
         `${name} is a carefully finished hardware piece designed for reliable everyday use.`,
         ({"Handles":"Zinc alloy with a durable plated finish","Knobs":"Solid metal with a protective finish","Hinges":"Steel with a smooth, durable finish","Locks":"Metal lock body with precision components","Latches":"Durable metal hardware","Pull Handles":"Metal bar with solid mounting points","Door Stops":"Metal body with a protective end cap","Closers":"Adjustable metal mechanism","Hooks":"Solid metal with a durable finish","Escutcheons":"Metal plate with a protective finish"})[subtype] || "Quality metal hardware",
@@ -79,11 +114,12 @@
       };
 
       if (!name || !type || !price || !image || !info) {
-        document.querySelector(".product-page").innerHTML = language === "ro"
+        document.querySelector(".product-page").innerHTML = language === "ru" ? "<h1>Товар не найден</h1><a class=\"button\" href=\"index(2).html?lang=ru#shop\">Вернуться в каталог</a>" : language === "ro"
           ? "<h1>Produsul nu a fost g\u0103sit</h1><a class=\"button\" href=\"index(2).html?lang=ro#shop\">\u00cenapoi la magazin</a>"
           : "<h1>Product not found</h1><a class=\"button\" href=\"index(2).html#shop\">Return to shop</a>";
       } else {
         document.title = `${displayName} - OpenDoors`;
+        if (!embedded) document.getElementById("back-to-doors").href = `index.html${language === "en" ? "" : `?lang=${language}`}#shop`;
         if (language === "ro") {
           document.documentElement.lang = "ro";
           document.getElementById("back-to-doors").textContent = "\u2190 \u00cenapoi la toate produsele";
@@ -106,17 +142,38 @@
         document.getElementById("product-material").textContent = language === "ro" ? (kind === "hardware" ? "Metal cu finisaj durabil" : "Materiale atent alese, cu finisaj durabil") : info[1];
         document.getElementById("product-use").textContent = language === "ro" ? (kind === "hardware" ? "Potrivit pentru u\u0219i \u0219i alte proiecte de amenajare" : "Potrivit\u0103 pentru locuin\u021be, dar \u0219i pentru spa\u021bii comerciale") : info[2];
         document.getElementById("product-features").textContent = language === "ro" ? (kind === "hardware" ? "Design practic \u0219i instalare u\u0219oar\u0103" : "Design practic, finisaj atent \u0219i u\u0219or de \u00eentre\u021binut") : info[3];
-        document.getElementById("product-price").textContent = `$${price}`;
-        if (kind === "hardware" && language !== "ro") document.querySelector(".product-cta").textContent = "Add to cart";
+        document.getElementById("product-price").textContent = `${new Intl.NumberFormat(language === "ro" ? "ro-MD" : "en-MD").format(price)} MDL`;
+        if (kind === "hardware" && language === "en") document.querySelector(".product-cta").textContent = "Add to cart";
+        if (language === "ru") {
+          document.documentElement.lang = "ru";
+          document.getElementById("back-to-doors").textContent = "← Вернуться ко всем товарам";
+          document.getElementById("size-label").textContent = "Размер";
+          document.querySelector(".product-cta").textContent = "Добавить в корзину";
+          const ruTypes = {"Interior panel":"Филёнчатая дверь","Flush interior":"Гладкая межкомнатная дверь","French double":"Двустворчатая французская дверь","Barn sliding":"Амбарная раздвижная дверь","Glass sliding":"Раздвижная стеклянная дверь","Pivot entry":"Поворотная входная дверь","Security entry":"Защитная входная дверь","Garage sectional":"Секционные гаражные ворота","Folding interior":"Складная межкомнатная дверь","Dutch exterior":"Голландская входная дверь",Handles:"Ручка",Knobs:"Дверная ручка-кнопка",Hinges:"Петля",Locks:"Замок",Latches:"Защёлка","Pull Handles":"Ручка-скоба","Door Stops":"Ограничитель двери",Closers:"Доводчик",Hooks:"Крючок",Escutcheons:"Накладка на замок"};
+          document.querySelectorAll(".product-copy dl dt")[0].textContent = "Материал";
+          document.querySelectorAll(".product-copy dl dt")[1].textContent = "Подходит для";
+          document.querySelectorAll(".product-copy dl dt")[2].textContent = "Особенности";
+          document.getElementById("product-type").textContent = kind === "hardware" ? `Фурнитура · ${ruTypes[subtype] || subtype}` : (ruTypes[productType] || "Дверь");
+          document.getElementById("product-description").textContent = kind === "hardware" ? `Аксессуар «${displayName}» сочетает надёжную работу и аккуратную отделку.` : `Модель «${displayName}» объединяет продуманный дизайн и удобство на каждый день.`;
+          document.getElementById("product-material").textContent = kind === "hardware" ? "Металл с прочным защитным покрытием" : "Качественные материалы с долговечной отделкой";
+          document.getElementById("product-use").textContent = kind === "hardware" ? "Для дверей и проектов по обустройству дома" : "Для жилых помещений и коммерческих пространств";
+          document.getElementById("product-features").textContent = kind === "hardware" ? "Практичный дизайн и простой монтаж" : "Практичный дизайн, аккуратная отделка и простой уход";
+          document.getElementById("product-price").textContent = `${new Intl.NumberFormat("ru-MD").format(price)} MDL`;
+          document.getElementById("product-image").alt = displayName + (kind === "hardware" ? " — фурнитура" : " — дверь");
+          document.getElementById("footer-tagline").textContent = "OpenDoors. Качественные двери и фурнитура для каждого дома.";
+          document.getElementById("test-site-note").textContent = "OpenDoors — демонстрационный сайт. Товары, цены и заказы представлены только для демонстрации.";
+          document.querySelector(".social-links").setAttribute("aria-label", "Социальные сети");
+        }
         const options = document.getElementById("dimensions-options");
         const selected = document.getElementById("selected-dimension");
         if (kind === "hardware") document.getElementById("dimensions-row").hidden = true;
         else (dimensions[productType] || dimensions["Interior panel"]).forEach((size, index) => {
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "dimension-button";
+          button.className = "dimension-button" + (index === 0 ? " selected" : "");
           button.textContent = size;
-          button.setAttribute("aria-pressed", "false");
+          button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+          if (index === 0) selected.value = size;
           button.addEventListener("click", () => {
             options.querySelectorAll(".dimension-button").forEach(item => {
               item.classList.remove("selected");
@@ -137,16 +194,32 @@
             return;
           }
 
-          window.parent.postMessage({
-            type: "add-to-cart",
-            name,
-            dimension: selected.value || ""
-          }, "*");
+          if (embedded) {
+            try {
+              const cart = JSON.parse(localStorage.getItem("opendoors-cart") || "{}");
+              const cartDimensions = JSON.parse(localStorage.getItem("opendoors-cart-dimensions") || "{}");
+              cart[name] = (cart[name] || 0) + 1;
+              cartDimensions[name] = selected.value || "";
+              localStorage.setItem("opendoors-cart", JSON.stringify(cart));
+              localStorage.setItem("opendoors-cart-dimensions", JSON.stringify(cartDimensions));
+            } catch {}
+            window.parent.postMessage({ type: "add-to-cart", name, dimension: selected.value || "" }, "*");
+          } else {
+            const cart = JSON.parse(localStorage.getItem("opendoors-cart") || "{}");
+            const cartDimensions = JSON.parse(localStorage.getItem("opendoors-cart-dimensions") || "{}");
+            cart[name] = (cart[name] || 0) + 1;
+            cartDimensions[name] = selected.value || "";
+            localStorage.setItem("opendoors-cart", JSON.stringify(cart));
+            localStorage.setItem("opendoors-cart-dimensions", JSON.stringify(cartDimensions));
+            location.href = `cart.html?lang=${language}`;
+          }
         });
 
         document.getElementById("back-to-doors").addEventListener("click", event => {
-          event.preventDefault();
-          window.parent.postMessage({ type: "close-product-window" }, "*");
+          if (embedded) {
+            event.preventDefault();
+            window.parent.postMessage({ type: "close-product-window" }, "*");
+          }
         });
       }
     </script>
