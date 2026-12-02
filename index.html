@@ -12,8 +12,7 @@
     <header>
       <div class="header-brand">
         <span class="logo">OpenDoors</span>
-        <button class="about-button sign-in-button" id="login-button">Log in</button>
-        <button class="profile-trigger" id="profile-trigger" type="button" hidden aria-label="Open account settings"><span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span><span id="profile-trigger-name">Account</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
+        <button class="about-button sign-in-button" id="login-button" type="button" aria-haspopup="dialog"><span id="login-button-label">Log in</span></button>
         <a class="button about-button" id="about-button" href="about.html">About Us</a>
         <a class="button about-button" id="contact-button" href="#site-footer">Contact</a>
       </div>
@@ -24,6 +23,7 @@
         </button>
         <button class="header-icon-button" id="cb" type="button" aria-label="Open cart" title="Open cart"><span id="n" aria-live="polite">0</span><svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg></button>
         <label class="language-picker" aria-label="Choose language"><span>Language</span><select id="language-select"><option value="en">EN</option><option value="ro">RO</option><option value="ru">RU</option></select></label>
+        <div class="profile-menu-wrap" id="profile-menu-wrap" hidden><button class="profile-trigger" id="profile-trigger" type="button" aria-label="Open account settings" title="Account settings" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu"><span class="profile-avatar" id="profile-avatar" aria-hidden="true"><svg class="profile-user-glyph" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.6-3.4 3.5-5.3 7.5-5.3s6.9 1.9 7.5 5.3"></path></svg></span></button><div class="profile-menu" id="profile-menu" role="menu" aria-labelledby="profile-trigger" hidden><p class="profile-menu-heading" id="profile-menu-heading">Account settings</p><button type="button" role="menuitem" id="sign-in-account-menu">Sign in or create account</button><button type="button" role="menuitem" id="open-account-settings">Profile details</button><button type="button" role="menuitem" id="open-email-settings">Change email</button><button type="button" role="menuitem" id="open-password-settings">Change password</button><div class="profile-menu-divider"></div><button type="button" role="menuitem" id="switch-account-menu">Switch account</button><button type="button" role="menuitem" id="signout-account-menu">Sign out</button></div></div>
       </div>
     </header>
 
@@ -50,9 +50,7 @@
         <label class="catalog-search"><span id="catalog-search-label">Search products</span><div class="catalog-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="catalog-search" type="search" placeholder="Search by name or type" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false"><button class="catalog-search-clear" id="clear-catalog-search" type="button" aria-label="Clear search" hidden>&times;</button><div class="search-suggestions" id="search-suggestions" role="listbox" hidden></div></div></label>
         <div class="catalog-filter type-filter"><span id="type-filter-label">Product type</span><div class="catalog-dropdown"><button class="catalog-dropdown-trigger" id="type-filter-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="type-filter-menu"><span>All types</span><i aria-hidden="true">⌄</i></button><div class="catalog-dropdown-menu" id="type-filter-menu" role="listbox" hidden></div><select id="type-filter" hidden><option value="">All types</option></select></div></div>
         <div class="catalog-filter color-filter"><span id="color-filter-label">Color / finish</span><div class="catalog-dropdown"><button class="catalog-dropdown-trigger" id="color-filter-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="color-filter-menu"><span>Any color</span><i aria-hidden="true">⌄</i></button><div class="catalog-dropdown-menu" id="color-filter-menu" role="listbox" hidden></div><select id="color-filter" hidden><option value="">Any color</option></select></div></div>
-        <div class="catalog-filter budget-filter"><span id="budget-filter-label">Quick price range</span><div class="catalog-dropdown"><button class="catalog-dropdown-trigger" id="quick-price-range-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quick-price-range-menu"><span>Any price</span><i aria-hidden="true">⌄</i></button><div class="catalog-dropdown-menu" id="quick-price-range-menu" role="listbox" hidden></div><select id="quick-price-range" hidden><option value="any">Any price</option></select></div></div>
-        <label class="price-filter"><span id="min-price-label">Min price (MDL)</span><input id="price-min" type="number" min="0" step="100" inputmode="numeric" placeholder="0 MDL"></label>
-        <label class="price-filter"><span id="max-price-label">Max price (MDL)</span><input id="price-max" type="number" min="0" inputmode="numeric" placeholder="No limit"></label>
+        <div class="catalog-filter budget-filter"><span id="budget-filter-label">Price range (MDL)</span><div class="price-range-values" role="group" aria-labelledby="budget-filter-label"><input id="price-min-value" type="number" min="0" max="32000" step="10" value="0" aria-label="Minimum price"><span aria-hidden="true">–</span><input id="price-max-value" type="number" min="0" max="32000" step="10" placeholder="No limit" aria-label="Maximum price"></div><div class="price-range-slider" id="price-range-slider" role="group" aria-labelledby="budget-filter-label"><div class="price-range-track" aria-hidden="true"></div><div class="price-range-selected" id="price-range-selected" aria-hidden="true"></div><div id="price-min-slider" class="price-range-thumb" role="slider" tabindex="0" aria-label="Minimum price" aria-valuemin="0" aria-valuemax="32000" aria-valuenow="0" aria-valuetext="0 MDL"></div><div id="price-max-slider" class="price-range-thumb" role="slider" tabindex="0" aria-label="Maximum price" aria-valuemin="0" aria-valuemax="32000" aria-valuenow="32000" aria-valuetext="No limit"></div></div></div>
         <div class="catalog-filter sort-filter"><span id="sort-label">Sort by</span><div class="catalog-dropdown"><button class="catalog-dropdown-trigger" id="product-sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="product-sort-menu"><span>Featured</span><i aria-hidden="true">⌄</i></button><div class="catalog-dropdown-menu" id="product-sort-menu" role="listbox" hidden></div><select id="product-sort" hidden><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name</option></select></div></div>
         <button class="catalog-clear" id="clear-filters" type="button">Clear filters</button>
       </div>
@@ -106,6 +104,7 @@
           <button class="account-action" id="save-password" type="submit">Update password</button>
           <small class="account-feedback" id="password-message" aria-live="polite"></small>
         </form>
+        <button class="account-switch" id="switch-account" type="button">Switch account</button>
         <button class="account-signout" id="account-signout" type="button">Sign out</button>
       </section>
     </div>
@@ -132,12 +131,14 @@
       <div id="favorite-items"></div>
     </aside>
 
-    <div id="product-window" class="product-window" hidden>
-      <button class="o" id="close-product-window" aria-label="Close product details">×</button>
-      <iframe id="product-frame" title="Product details"></iframe>
+    <div id="product-window" class="product-window" role="dialog" aria-modal="true" aria-label="Product details" hidden>
+      <div class="product-window-panel">
+        <button class="o" id="close-product-window" aria-label="Close product details">×</button>
+        <iframe id="product-frame" title="Product details"></iframe>
+      </div>
     </div>
 
-    <footer class="site-footer" id="site-footer">
+    <footer class="site-footer shop-footer" id="site-footer">
       <div class="footer-contact">
         <ul>
           <li id="footer-tagline">OpenDoors. Quality doors, hardware, and fittings for every home.</li>
@@ -145,6 +146,7 @@
           <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
         </ul>
       </div>
+      <a class="footer-shop-link" id="footer-shop-link" href="#shop">Shop doors</a>
       <nav class="social-links" aria-label="Social media">
         <a href="https://www.tiktok.com/@sebi11wx" aria-label="TikTok">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -320,11 +322,31 @@
       }
       let currentLanguage = "en";
       const formatPrice = amount => `${new Intl.NumberFormat(currentLanguage === "ro" ? "ro-MD" : currentLanguage === "ru" ? "ru-MD" : "en-MD").format(amount)} MDL`;
+      function formatResultsCount(count) {
+        if (currentLanguage === "ru") {
+          const mod10 = count % 10;
+          const mod100 = count % 100;
+          const noun = mod10 === 1 && mod100 !== 11 ? "товар" : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? "товара" : "товаров";
+          return `${count} ${noun}`;
+        }
+        if (currentLanguage === "ro") return count === 1 ? "1 produs" : `${count}${count >= 20 ? " de" : ""} produse`;
+        return `${count} ${count === 1 ? "product" : "products"}`;
+      }
+      function cartMessageFor(status) {
+        if (status === "success") {
+          return currentLanguage === "ru" ? "Заявка отправлена. Мы свяжемся с вами для подтверждения." : currentLanguage === "ro" ? "Am primit cererea. Te vom contacta pentru confirmare." : "Order request received. We will contact you to confirm.";
+        }
+        return currentLanguage === "ru" ? "Сначала добавьте товар в корзину." : currentLanguage === "ro" ? "Adaugă mai întâi un produs în coș." : "Add a product to your cart first.";
+      }
+      function localizeCartMessage() {
+        const status = $("msg").dataset.status;
+        if (status) $("msg").textContent = cartMessageFor(status);
+      }
+      const priceRangeMaximum = Math.ceil(Math.max(...P.map(product => product[2])) / 1000) * 1000;
       const normalizeSearch = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
       const catalogDropdowns = [
         ["type-filter", "type-filter-trigger", "type-filter-menu"],
         ["color-filter", "color-filter-trigger", "color-filter-menu"],
-        ["quick-price-range", "quick-price-range-trigger", "quick-price-range-menu"],
         ["product-sort", "product-sort-trigger", "product-sort-menu"]
       ];
       function closeCatalogDropdowns() {
@@ -352,6 +374,73 @@
             return item;
           }));
         });
+      }
+      function updatePriceRangeDisplay() {
+        const minSlider = $("price-min-slider");
+        const maxSlider = $("price-max-slider");
+        const minimum = Number(minSlider.dataset.value);
+        const maximum = Number(maxSlider.dataset.value);
+        const rangeMaximum = priceRangeMaximum;
+        const minInput = $("price-min-value");
+        const maxInput = $("price-max-value");
+        minInput.value = String(minimum);
+        maxInput.value = maximum === rangeMaximum ? "" : String(maximum);
+        minInput.max = String(rangeMaximum);
+        maxInput.max = String(rangeMaximum);
+        minInput.setAttribute("aria-label", currentLanguage === "ru" ? "Минимальная цена" : currentLanguage === "ro" ? "Preț minim" : "Minimum price");
+        maxInput.setAttribute("aria-label", currentLanguage === "ru" ? "Максимальная цена" : currentLanguage === "ro" ? "Preț maxim" : "Maximum price");
+        const selected = $("price-range-selected");
+        selected.style.left = `${minimum / rangeMaximum * 100}%`;
+        selected.style.width = `${(maximum - minimum) / rangeMaximum * 100}%`;
+        minSlider.style.left = `${minimum / rangeMaximum * 100}%`;
+        maxSlider.style.left = `${maximum / rangeMaximum * 100}%`;
+        minSlider.setAttribute("aria-label", currentLanguage === "ru" ? "Минимальная цена" : currentLanguage === "ro" ? "Preț minim" : "Minimum price");
+        maxSlider.setAttribute("aria-label", currentLanguage === "ru" ? "Максимальная цена" : currentLanguage === "ro" ? "Preț maxim" : "Maximum price");
+        minSlider.setAttribute("aria-valuemin", "0");
+        minSlider.setAttribute("aria-valuemax", String(maximum));
+        minSlider.setAttribute("aria-valuenow", String(minimum));
+        minSlider.setAttribute("aria-valuetext", formatPrice(minimum));
+        maxSlider.setAttribute("aria-valuemin", String(minimum));
+        maxSlider.setAttribute("aria-valuemax", String(rangeMaximum));
+        maxSlider.setAttribute("aria-valuenow", String(maximum));
+        maxSlider.setAttribute("aria-valuetext", maximum === rangeMaximum
+          ? (currentLanguage === "ru" ? "Без ограничения" : currentLanguage === "ro" ? "Fără limită" : "No limit")
+          : formatPrice(maximum));
+      }
+      function setPriceSliderValue(slider, value, updateProducts = true) {
+        const minSlider = $("price-min-slider");
+        const maxSlider = $("price-max-slider");
+        const minimum = Number(minSlider.dataset.value);
+        const maximum = Number(maxSlider.dataset.value);
+        const nextValue = Math.min(priceRangeMaximum, Math.max(0, Math.round(value / 10) * 10));
+        if (slider === minSlider) minSlider.dataset.value = String(Math.min(nextValue, maximum));
+        else maxSlider.dataset.value = String(Math.max(nextValue, minimum));
+        updatePriceRangeDisplay();
+        if (updateProducts) show();
+      }
+      function syncPriceRangeFromInputs(changedInput) {
+        const minInput = $("price-min-value");
+        const maxInput = $("price-max-value");
+        const minSlider = $("price-min-slider");
+        const maxSlider = $("price-max-slider");
+        let minimum = minInput.value === "" ? 0 : Math.min(priceRangeMaximum, Math.max(0, Number(minInput.value) || 0));
+        let maximum = maxInput.value === "" ? priceRangeMaximum : Math.min(priceRangeMaximum, Math.max(0, Number(maxInput.value) || 0));
+        minimum = Math.round(minimum / 10) * 10;
+        maximum = Math.round(maximum / 10) * 10;
+        if (minimum > maximum) {
+          if (changedInput === minInput) maximum = minimum;
+          else minimum = maximum;
+        }
+        minSlider.dataset.value = String(minimum);
+        maxSlider.dataset.value = String(maximum);
+        updatePriceRangeDisplay();
+        show();
+      }
+      function setupPriceRangeSlider() {
+        $("price-min-slider").dataset.value = "0";
+        $("price-max-slider").dataset.value = String(priceRangeMaximum);
+        $("price-max-value").placeholder = currentLanguage === "ru" ? "Без ограничения" : currentLanguage === "ro" ? "Fără limită" : "No limit";
+        updatePriceRangeDisplay();
       }
       function productColor(product) {
         const words = normalizeSearch(`${product[0]} ${product[6] || ""}`);
@@ -392,21 +481,8 @@
         }));
         colorSelect.value = selectedColor;
 
-        const budget = $("quick-price-range");
-        const selectedBudget = budget.value || "any";
-        const budgetOptions = currentLanguage === "ru"
-          ? [["any", "Любая цена"], ["under5000", "До 5 000 MDL"], ["5000to10000", "5 000–9 999 MDL"], ["10000to20000", "10 000–19 999 MDL"], ["over20000", "От 20 000 MDL"], ["custom", "Свой диапазон"]]
-          : currentLanguage === "ro"
-          ? [["any", "Orice preț"], ["under5000", "Sub 5.000 MDL"], ["5000to10000", "5.000–9.999 MDL"], ["10000to20000", "10.000–19.999 MDL"], ["over20000", "Peste 20.000 MDL"], ["custom", "Interval personalizat"]]
-          : [["any", "Any price"], ["under5000", "Under 5,000 MDL"], ["5000to10000", "5,000–9,999 MDL"], ["10000to20000", "10,000–19,999 MDL"], ["over20000", "Over 20,000 MDL"], ["custom", "Custom range"]];
-        budget.replaceChildren(...budgetOptions.map(([value, label]) => {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = label;
-          return option;
-        }));
-        budget.value = budgetOptions.some(([value]) => value === selectedBudget) ? selectedBudget : "any";
         renderCatalogDropdowns();
+        updatePriceRangeDisplay();
       }
       function closeSearchSuggestions() {
         $("search-suggestions").hidden = true;
@@ -448,10 +524,8 @@
           .join("");
         const query = normalizeSearch($("catalog-search").value.trim());
         $("clear-catalog-search").hidden = !$("catalog-search").value;
-        const minValue = $("price-min").value;
-        const maxValue = $("price-max").value;
-        const min = minValue === "" ? 0 : Number(minValue);
-        const max = maxValue === "" ? Infinity : Number(maxValue);
+        const min = Number($("price-min-slider").dataset.value);
+        const max = Number($("price-max-slider").dataset.value);
         const selectedType = $("type-filter").value;
         let products = P.filter(p => cat === "All" || p[1] === cat)
           .filter(p => !selectedType || (p[4] || p[1]) === selectedType)
@@ -462,7 +536,7 @@
         if (sort === "low") products.sort((a,b) => a[2]-b[2]);
         if (sort === "high") products.sort((a,b) => b[2]-a[2]);
         if (sort === "name") products.sort((a,b) => (currentLanguage === "ru" ? russianProductName(a) : currentLanguage === "ro" ? a[6] : a[0]).localeCompare(currentLanguage === "ru" ? russianProductName(b) : currentLanguage === "ro" ? b[6] : b[0]));
-        $("results-count").textContent = currentLanguage === "ru" ? products.length + " товаров" : currentLanguage === "ro" ? products.length + " produse" : products.length + " products";
+        $("results-count").textContent = formatResultsCount(products.length);
         $("g").innerHTML = products.map(p => {
           const saved = favorites.has(p[0]);
           const productId = p[0];
@@ -493,6 +567,22 @@
         $("favorite-items").innerHTML = items.length
           ? items.map(p => `<div class="favorite-item"><a class="product-link" href="product.html?name=${encodeURIComponent(p[0])}&type=${encodeURIComponent(p[1])}&price=${p[2]}&currency=MDL&image=${encodeURIComponent(p[3])}&roName=${encodeURIComponent(p[6] || p[0])}&lang=${currentLanguage}&kind=${p[5] || "door"}&subtype=${encodeURIComponent(p[4] || "")}&ruName=${encodeURIComponent(russianProductName(p))}"><span>${currentLanguage === "ru" ? russianProductName(p) : currentLanguage === "ro" ? p[6] : p[0]}<small>${currentLanguage === "ru" ? (ruTypes[p[4] || p[1]] || p[4] || p[1]) : currentLanguage === "ro" ? roTypes[p[4] || p[1]] : (p[4] || p[1])}</small></span></a><button class="o" data-remove-favorite="${p[0]}" aria-label="${currentLanguage === "ru" ? "Удалить " + russianProductName(p) + " из избранного" : currentLanguage === "ro" ? "Elimin\u0103 " + p[6] + " din favorite" : "Remove " + p[0] + " from favorites"}">×</button></div>`).join("")
           : (currentLanguage === "ru" ? "<p>В избранном пока нет товаров.</p>" : currentLanguage === "ro" ? "<p>Nu ai ad\u0103ugat \u00eenc\u0103 produse la favorite.</p>" : "<p>No favorite products yet.</p>");
+      }
+
+      let productWindowOpener = null;
+      function openProductWindow(url, opener) {
+        productWindowOpener = opener;
+        $("product-frame").src = url;
+        $("product-window").hidden = false;
+        document.body.classList.add("product-window-open");
+        $("close-product-window").focus();
+      }
+      function closeProductWindow() {
+        $("product-window").hidden = true;
+        $("product-frame").src = "";
+        document.body.classList.remove("product-window-open");
+        if (productWindowOpener && productWindowOpener.isConnected) productWindowOpener.focus();
+        productWindowOpener = null;
       }
 
       document.addEventListener("click", e => {
@@ -555,8 +645,7 @@
         if (productLink) {
           e.preventDefault();
           $("favorites").classList.remove("open");
-          $("product-frame").src = productLink.href;
-          $("product-window").hidden = false;
+          openProductWindow(productLink.href, productLink);
         }
 
         if (d.a) {
@@ -578,8 +667,7 @@
         }
 
         if (e.data.type === "close-product-window") {
-          $("product-window").hidden = true;
-          $("product-frame").src = "";
+          closeProductWindow();
           return;
         }
 
@@ -597,37 +685,34 @@
         if (!cart[e.data.name]) cart[e.data.name] = 1;
         if (e.data.dimension) cartDimensions[e.data.name] = e.data.dimension;
         draw();
-        $("product-window").hidden = true;
-        $("product-frame").src = "";
+        closeProductWindow();
       });
 
-      $("login-button").onclick = () => { $("login-overlay").hidden = false; $("login-email").focus(); };
       $("close-login").onclick = () => { $("login-overlay").hidden = true; };
       $("login-overlay").addEventListener("click", e => { if (e.target.id === "login-overlay") e.currentTarget.hidden = true; });
       function applyRussianLabels() {
-        document.documentElement.lang = "ru";
-        $("language-select").value = "ru";
-        $("login-button").textContent = "Войти";
+        $("login-button-label").textContent = "Войти";
         $("favorites-button").setAttribute("aria-label", "Избранное");
+        $("favorites-button").title = "Избранное";
         $("cb").setAttribute("aria-label", "Открыть корзину");
+        $("cb").title = "Открыть корзину";
         $("login-password").placeholder = "Не менее 6 символов";
         $("login-eyebrow").textContent = "АККАУНТ OPENDOORS";
-        $("login-message").textContent = "Используйте электронную почту и пароль не короче 6 символов.";
+        $("login-message").textContent = "Вход пока не настроен. См. AUTH_SETUP.md.";
         document.querySelector(".language-picker").setAttribute("aria-label", "Выберите язык");
         $("close-login").setAttribute("aria-label", "Закрыть");
         document.querySelector(".social-links").setAttribute("aria-label", "Социальные сети");
         $("about-button").textContent = "О нас"; $("about-button").href = "about.html?lang=ru"; $("contact-button").textContent = "Контакты";
         $("catalog-search-label").textContent = "Поиск товаров"; $("catalog-search").placeholder = "Поиск по названию или типу"; $("clear-catalog-search").setAttribute("aria-label", "Очистить поиск");
-        $("type-filter-label").textContent = "Тип товара"; $("color-filter-label").textContent = "Цвет / отделка"; $("budget-filter-label").textContent = "Быстрый выбор цены";
-        $("min-price-label").textContent = "Цена от (MDL)"; $("max-price-label").textContent = "Цена до (MDL)"; $("price-max").placeholder = "Без ограничения"; $("sort-label").textContent = "Сортировка";
+        $("type-filter-label").textContent = "Тип товара"; $("color-filter-label").textContent = "Цвет / отделка"; $("budget-filter-label").textContent = "Диапазон цен (MDL)"; $("price-max-value").placeholder = "Без ограничения";
+        $("sort-label").textContent = "Сортировка";
         $("product-sort").options[0].textContent = "Рекомендуемые"; $("product-sort").options[1].textContent = "Цена: по возрастанию"; $("product-sort").options[2].textContent = "Цена: по убыванию"; $("product-sort").options[3].textContent = "Название"; $("clear-filters").textContent = "Сбросить фильтры";
         document.querySelector(".language-picker span").textContent = "Язык"; document.querySelector(".hero h1").textContent = "Двери для любого интерьера"; document.querySelector(".hero p").textContent = "Межкомнатные и входные двери, раздвижные модели, стеклянные двери и гаражные ворота.";
         $("catalog-title").textContent = "Двери и фурнитура"; $("filters-heading").textContent = "Найдите подходящий товар"; document.querySelector(".catalog-sidebar").setAttribute("aria-label", "Фильтры товаров"); document.querySelector(".products-panel").setAttribute("aria-label", "Товары");
-        $("footer-tagline").textContent = "OpenDoors. Качественные двери и фурнитура для каждого дома."; $("test-site-note").textContent = "OpenDoors — демонстрационный сайт. Товары, цены и заказы представлены только для демонстрации.";
-        $("favorites").querySelector("h2").textContent = "Избранное"; $("close-favorites").textContent = "Закрыть"; $("cart").querySelector("h2").textContent = "Корзина"; $("x").textContent = "Закрыть"; $("co").textContent = "Оформить заказ"; $("login-title").textContent = "С возвращением"; $(".t span").textContent = "Итого"; $("close-product-window").setAttribute("aria-label", "Закрыть описание товара"); $("login-description").textContent = "Войдите, чтобы сохранить избранные модели.";
-        document.querySelector("label[for=login-email]").textContent = "Электронная почта"; document.querySelector("label[for=login-password]").textContent = "Пароль"; $("login-submit").textContent = "Продолжить"; $("login-sign-in").textContent = "Впервые здесь? Создать аккаунт"; $("login-nickname-label").textContent = "Имя пользователя"; $("login-nickname").placeholder = "Ваше имя"; $("login-email").placeholder = "Электронная почта";
-        if ($("profile-trigger-name")) $("profile-trigger-name").textContent = "Аккаунт"; $("account-eyebrow").textContent = "АККАУНТ OPENDOORS"; $("account-title").textContent = "Профиль"; $("account-subtitle").textContent = "Управляйте аккаунтом и личными данными."; $("nickname-label").textContent = "Имя пользователя"; $("profile-nickname").placeholder = "Как к вам обращаться?"; $("save-profile").textContent = "Сохранить"; $("avatar-label").textContent = "Цвет профиля"; $("new-email-label").textContent = "Изменить электронную почту"; $("save-email").textContent = "Обновить почту"; $("new-password-label").textContent = "Изменить пароль"; $("new-password").placeholder = "Не менее 6 символов"; $("confirm-password").placeholder = "Повторите новый пароль"; $("save-password").textContent = "Обновить пароль"; $("account-signout").textContent = "Выйти";
-        if ($("co")) $("msg").textContent = Object.keys(cart).length ? "Заявка принята. Мы свяжемся с вами для подтверждения." : "Сначала добавьте товар в корзину.";
+        $("footer-tagline").textContent = "OpenDoors. Качественные двери и фурнитура для каждого дома."; $("footer-shop-link").textContent = "В каталог дверей"; $("test-site-note").textContent = "OpenDoors — демонстрационный сайт. Товары, цены и заказы представлены только для демонстрации.";
+        $("favorites").querySelector("h2").textContent = "Избранное"; $("close-favorites").textContent = "Закрыть"; $("cart").querySelector("h2").textContent = "Корзина"; $("x").textContent = "Закрыть"; $("co").textContent = "Оформить заказ"; $("login-title").textContent = "С возвращением"; document.querySelector(".t span").textContent = "Итого"; $("close-product-window").setAttribute("aria-label", "Закрыть описание товара"); $("login-description").textContent = "Войдите, чтобы сохранить избранные модели.";
+        document.querySelector("label[for=login-email]").textContent = "Электронная почта"; document.querySelector("label[for=login-password]").textContent = "Пароль"; $("login-submit").textContent = "Продолжить"; $("login-sign-in").textContent = "Впервые здесь? Создать аккаунт"; $("login-nickname-label").textContent = "Имя"; $("login-nickname").placeholder = "Ваше имя"; $("login-email").placeholder = "name@example.com";
+        if ($("profile-trigger-name")) $("profile-trigger-name").textContent = "Аккаунт"; $("account-eyebrow").textContent = "АККАУНТ OPENDOORS"; $("account-title").textContent = "Профиль"; $("account-subtitle").textContent = "Управляйте аккаунтом и личными данными."; $("nickname-label").textContent = "Имя пользователя"; $("profile-nickname").placeholder = "Как к вам обращаться?"; $("save-profile").textContent = "Сохранить"; $("avatar-label").textContent = "Цвет профиля"; $("new-email-label").textContent = "Изменить электронную почту"; $("save-email").textContent = "Обновить почту"; $("new-password-label").textContent = "Изменить пароль"; $("new-password").placeholder = "Не менее 6 символов"; $("confirm-password").placeholder = "Повторите новый пароль"; $("save-password").textContent = "Обновить пароль"; $("switch-account").textContent = "Сменить аккаунт"; $("account-signout").textContent = "Выйти";
       }
       $("language-select").addEventListener("change", e => {
         currentLanguage = ["ro", "ru"].includes(e.target.value) ? e.target.value : "en";
@@ -636,10 +721,16 @@
         populateCatalogControls();
         updateSearchSuggestions();
         document.documentElement.lang = currentLanguage;
-        $("login-button").textContent = ro ? "Autentificare" : "Log in";
-        $("favorites-button").setAttribute("aria-label", ro ? "Preferate" : "Favorites");
+        $("login-button-label").textContent = ro ? "Autentificare" : "Log in";
+        $("contact-button").textContent = "Contact";
+        $("favorites-button").setAttribute("aria-label", ro ? "Produse favorite" : "Favorites");
+        $("favorites-button").title = ro ? "Produse favorite" : "Favorites";
         $("cb").setAttribute("aria-label", ro ? "Deschide co\u0219ul" : "Open cart");
+        $("cb").title = ro ? "Deschide co\u0219ul" : "Open cart";
         $("login-password").placeholder = ro ? "Cel pu\u021bin 6 caractere" : "At least 6 characters";
+        $("login-nickname-label").textContent = ro ? "Nume" : "Nickname";
+        $("login-nickname").placeholder = ro ? "Numele tău" : "Your name";
+        $("login-email").placeholder = ro ? "nume@exemplu.com" : "you@example.com";
         $("login-eyebrow").textContent = ro ? "CONT OPENDOORS" : "OPENDOORS ACCOUNT";
         $("login-message").textContent = ro ? "Autentificarea nu este configurat\u0103 \u00eenc\u0103. Consult\u0103 AUTH_SETUP.md." : "Account sign-in is not configured yet. See AUTH_SETUP.md.";
         document.querySelector(".language-picker").setAttribute("aria-label", ro ? "Alege limba" : "Choose language");
@@ -652,11 +743,8 @@
         $("clear-catalog-search").setAttribute("aria-label", ro ? "\u0218terge c\u0103utarea" : "Clear search");
         $("type-filter-label").textContent = ro ? "Tipul produsului" : "Product type";
         $("color-filter-label").textContent = ro ? "Culoare / finisaj" : "Color / finish";
-        $("budget-filter-label").textContent = ro ? "Interval rapid de preț" : "Quick price range";
-        $("min-price-label").textContent = ro ? "Pre\u021b minim (MDL)" : "Min price (MDL)";
-        $("max-price-label").textContent = ro ? "Pre\u021b maxim (MDL)" : "Max price (MDL)";
-        $("price-min").placeholder = "0 MDL";
-        $("price-max").placeholder = ro ? "F\u0103r\u0103 limit\u0103" : "No limit";
+        $("budget-filter-label").textContent = ro ? "Interval de preț (MDL)" : "Price range (MDL)";
+        $("price-max-value").placeholder = ro ? "Fără limită" : "No limit";
         $("sort-label").textContent = ro ? "Sorteaz\u0103 dup\u0103" : "Sort by";
         $("product-sort").options[0].textContent = ro ? "Recomandate" : "Featured";
         $("product-sort").options[1].textContent = ro ? "Pre\u021b: cresc\u0103tor" : "Price: low to high";
@@ -673,12 +761,13 @@
         document.querySelector(".catalog-sidebar").setAttribute("aria-label", ro ? "Filtre pentru produse" : "Product filters");
         document.querySelector(".products-panel").setAttribute("aria-label", ro ? "Produse" : "Products");
         $("footer-tagline").textContent = ro ? "OpenDoors. U\u0219i \u0219i accesorii pentru fiecare locuin\u021b\u0103." : "OpenDoors. Quality doors, hardware, and fittings for every home.";
+        $("footer-shop-link").textContent = ro ? "Descoperă ușile" : "Shop doors";
         $("test-site-note").textContent = ro ? "OpenDoors este un site demonstrativ. Produsele, prețurile și comenzile sunt prezentate doar în scop demonstrativ." : "OpenDoors is a demo website. Products, prices, and orders are shown for demonstration only.";
-        document.querySelector("#favorites h2").textContent = ro ? "U\u0219i preferate" : "Favorites";
+        document.querySelector("#favorites h2").textContent = ro ? "Produse favorite" : "Favorites";
         document.querySelector("#close-favorites").textContent = ro ? "\u00cenchide" : "Close";
         document.querySelector("#cart h2").textContent = ro ? "Co\u0219ul t\u0103u" : "Your cart";
         document.querySelector("#x").textContent = ro ? "\u00cenchide" : "Close";
-        document.querySelector("#co").textContent = ro ? "Trimite cererea" : "Checkout";
+        document.querySelector("#co").textContent = ro ? "Trimite solicitarea" : "Checkout";
         document.querySelector(".t span").textContent = ro ? "Total" : "Total";
         document.querySelector("#login-title").textContent = ro ? "Bine ai revenit" : "Welcome back";
         document.querySelector(".login-dialog > p:not(.eyebrow)").textContent = ro ? "P\u0103streaz\u0103 la \u00eendem\u00e2n\u0103 modelele tale preferate." : "Sign in to keep your favorite designs close.";
@@ -692,6 +781,8 @@
           productUrl.searchParams.set("lang", currentLanguage);
           productFrame.src = productUrl.toString();
         }
+        updatePriceRangeDisplay();
+        localizeCartMessage();
         show(); drawFavorites(); draw();
         if (currentLanguage === "ru") applyRussianLabels();
       });
@@ -710,16 +801,56 @@
       });
       $("color-filter").addEventListener("change", () => { show(); renderCatalogDropdowns(); });
       $("type-filter").addEventListener("change", () => { if ($("type-filter").value) cat = "All"; show(); renderCatalogDropdowns(); });
-      $("quick-price-range").addEventListener("change", event => {
-        const ranges = { any: ["", ""], under5000: ["", "4999"], "5000to10000": ["5000", "9999"], "10000to20000": ["10000", "19999"], over20000: ["20000", ""] };
-        const range = ranges[event.target.value];
-        if (range) { $("price-min").value = range[0]; $("price-max").value = range[1]; }
-        show(); renderCatalogDropdowns();
+      const priceSlider = $("price-range-slider");
+      let activePriceThumb = null;
+      ["price-min-value", "price-max-value"].forEach(id => $(id).addEventListener("change", event => syncPriceRangeFromInputs(event.currentTarget)));
+      function priceAtPointer(event) {
+        const bounds = priceSlider.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+        return ratio * priceRangeMaximum;
+      }
+      priceSlider.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        const thumb = event.target.closest(".price-range-thumb");
+        const value = priceAtPointer(event);
+        activePriceThumb = thumb || (
+          Math.abs(value - Number($("price-min-slider").dataset.value)) <= Math.abs(value - Number($("price-max-slider").dataset.value))
+            ? $("price-min-slider")
+            : $("price-max-slider")
+        );
+        activePriceThumb.focus();
+        activePriceThumb.setPointerCapture(event.pointerId);
+        if (!thumb) setPriceSliderValue(activePriceThumb, value, false);
+        event.preventDefault();
       });
-      ["price-min", "price-max"].forEach(id => $(id).addEventListener("input", () => {
-        $("quick-price-range").value = "custom";
-        show(); renderCatalogDropdowns();
-      }));
+      priceSlider.addEventListener("pointermove", event => {
+        if (activePriceThumb) setPriceSliderValue(activePriceThumb, priceAtPointer(event), false);
+      });
+      priceSlider.addEventListener("pointerup", event => {
+        const changed = Boolean(activePriceThumb);
+        if (activePriceThumb?.hasPointerCapture(event.pointerId)) activePriceThumb.releasePointerCapture(event.pointerId);
+        activePriceThumb = null;
+        if (changed) show();
+      });
+      priceSlider.addEventListener("pointercancel", () => {
+        const changed = Boolean(activePriceThumb);
+        activePriceThumb = null;
+        if (changed) show();
+      });
+      priceSlider.addEventListener("keydown", event => {
+        const thumb = event.target.closest(".price-range-thumb");
+        if (!thumb) return;
+        let nextValue = Number(thumb.dataset.value);
+        if (event.key === "ArrowRight" || event.key === "ArrowUp") nextValue += 100;
+        else if (event.key === "ArrowLeft" || event.key === "ArrowDown") nextValue -= 100;
+        else if (event.key === "PageUp") nextValue += 1000;
+        else if (event.key === "PageDown") nextValue -= 1000;
+        else if (event.key === "Home") nextValue = 0;
+        else if (event.key === "End") nextValue = priceRangeMaximum;
+        else return;
+        event.preventDefault();
+        setPriceSliderValue(thumb, nextValue);
+      });
       $("clear-catalog-search").addEventListener("click", () => { $("catalog-search").value = ""; closeSearchSuggestions(); show(); $("catalog-search").focus(); });
       $("product-sort").addEventListener("change", () => { show(); renderCatalogDropdowns(); });
       $("clear-filters").onclick = () => {
@@ -727,10 +858,10 @@
         $("catalog-search").value = "";
         $("type-filter").value = "";
         $("color-filter").value = "";
-        $("quick-price-range").value = "any";
-        $("price-min").value = "";
-        $("price-max").value = "";
+        $("price-min-slider").dataset.value = "0";
+        $("price-max-slider").dataset.value = String(priceRangeMaximum);
         $("product-sort").value = "featured";
+        updatePriceRangeDisplay();
         renderCatalogDropdowns();
         show();
       };
@@ -754,16 +885,14 @@
           next?.focus();
         }
       });
-      $("close-product-window").onclick = () => {
-        $("product-window").hidden = true;
-        $("product-frame").src = "";
-      };
+      $("close-product-window").onclick = closeProductWindow;
+      $("product-window").addEventListener("click", event => {
+        if (event.target === event.currentTarget) closeProductWindow();
+      });
       $("co").onclick = () => {
-        $("msg").textContent = Object.keys(cart).length
-          ? (currentLanguage === "ru" ? "Заявка принята. Мы свяжемся с вами для подтверждения." : currentLanguage === "ro" ? "Am primit solicitarea. Te vom contacta pentru confirmare." : "Order request received. We will contact you to confirm.")
-          : (currentLanguage === "ru" ? "Сначала добавьте товар в корзину." : currentLanguage === "ro" ? "Adaug\u0103 mai \u00eent\u00e2i un produs." : "Add a product first.");
-
-        if (Object.keys(cart).length) {
+        $("msg").dataset.status = Object.keys(cart).length ? "success" : "empty";
+        localizeCartMessage();
+        if ($("msg").dataset.status === "success") {
           cart = {};
           cartDimensions = {};
           draw();
@@ -771,6 +900,7 @@
       };
 
       const startupLanguage = new URLSearchParams(location.search).get("lang") || localStorage.getItem("opendoors-language");
+      setupPriceRangeSlider();
       populateCatalogControls();
       if (startupLanguage === "ro" || startupLanguage === "ru") {
         $("language-select").value = startupLanguage;

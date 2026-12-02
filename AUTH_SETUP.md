@@ -8,6 +8,10 @@ The site now uses Supabase Auth for email and password accounts. The account for
 4. Serve the site over HTTP instead of opening the HTML file directly. From this folder, run `py -m http.server 4174`, then visit `http://127.0.0.1:4174/index(2).html`.
 5. Open **Log in**, choose **Create an account**, and register with an email address you can access. If email confirmation is enabled, follow the confirmation link before signing in.
 
+## Email delivery limits
+
+Supabase's built-in email sender is intended for testing: it only sends to authorized project-team addresses and is limited to 2 emails per hour. To let visitors register with their own addresses, configure a custom SMTP provider under **Authentication → SMTP Settings** in the Supabase dashboard. Then review **Authentication → Rate Limits** if signup requests are still being throttled. Do not put SMTP credentials or a Supabase service-role key in this website.
+
 The publishable key is intended for browser use. Never share passwords, secret keys, or service-role keys in chat or add them to `auth-config.js`.
 
 ## Account settings

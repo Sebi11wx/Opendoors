@@ -37,12 +37,21 @@
 
   function updateHeader() {
     const trigger = $("#profile-trigger");
+    const profileWrap = $("#profile-menu-wrap");
     const login = $("#login-button");
     const user = session?.user;
     if (!user) {
-      trigger.hidden = true;
+      profileWrap.hidden = false;
+      trigger.hidden = false;
       login.hidden = false;
-      login.textContent = isRussian() ? "Войти" : isRomanian() ? "Autentificare" : "Log in";
+      $("#login-button-label").textContent = isRussian() ? "Войти" : isRomanian() ? "Autentificare" : "Log in";
+      trigger.setAttribute("aria-expanded", "false");
+      $("#profile-menu").hidden = true;
+      trigger.setAttribute("aria-label", isRussian() ? "Настройки аккаунта" : isRomanian() ? "Setările contului" : "Account settings");
+      $("#profile-avatar").title = isRussian() ? "Настройки аккаунта" : isRomanian() ? "Setările contului" : "Account settings";
+      $("#sign-in-account-menu").hidden = false;
+      $("#switch-account-menu").hidden = true;
+      $("#signout-account-menu").hidden = true;
       return;
     }
     const nickname = String(user.user_metadata?.nickname || "").trim();
@@ -52,10 +61,14 @@
     const allowedAvatarColors = ["clay", "olive", "sand", "ink"];
     const storedAvatarColor = user.user_metadata?.avatar_color;
     const avatarColor = allowedAvatarColors.includes(storedAvatarColor) ? storedAvatarColor : "clay";
+    profileWrap.hidden = false;
     trigger.hidden = false;
     login.hidden = true;
-    $("#profile-trigger-name").textContent = displayName;
-    $("#profile-avatar").textContent = initials;
+    $("#sign-in-account-menu").hidden = true;
+    $("#switch-account-menu").hidden = false;
+    $("#signout-account-menu").hidden = false;
+    trigger.setAttribute("aria-label", isRussian() ? `Настройки аккаунта: ${displayName}` : isRomanian() ? `Setările contului: ${displayName}` : `Account settings: ${displayName}`);
+    $("#profile-avatar").title = displayName;
     $("#profile-avatar").dataset.color = avatarColor;
     $("#account-avatar").textContent = initials;
     $("#account-avatar").dataset.color = avatarColor;
@@ -91,6 +104,14 @@
     $("#new-password").placeholder = ru ? "Не менее 6 символов" : ro ? "Cel puțin 6 caractere" : "At least 6 characters";
     $("#confirm-password").placeholder = ru ? "Повторите новый пароль" : ro ? "Confirmă parola nouă" : "Confirm new password";
     $("#save-password").textContent = ru ? "Обновить пароль" : ro ? "Actualizează parola" : "Update password";
+    $("#profile-menu-heading").textContent = ru ? "Настройки аккаунта" : ro ? "Setări cont" : "Account settings";
+    $("#sign-in-account-menu").textContent = ru ? "Войти или создать аккаунт" : ro ? "Autentificare sau creare cont" : "Sign in or create account";
+    $("#open-account-settings").textContent = ru ? "Данные профиля" : ro ? "Detalii profil" : "Profile details";
+    $("#open-email-settings").textContent = ru ? "Изменить электронную почту" : ro ? "Schimbă adresa de e-mail" : "Change email";
+    $("#open-password-settings").textContent = ru ? "Изменить пароль" : ro ? "Schimbă parola" : "Change password";
+    $("#switch-account-menu").textContent = ru ? "Сменить аккаунт" : ro ? "Schimbă contul" : "Switch account";
+    $("#signout-account-menu").textContent = ru ? "Выйти" : ro ? "Deconectare" : "Sign out";
+    $("#switch-account").textContent = ru ? "Сменить аккаунт" : ro ? "Schimbă contul" : "Switch account";
     $("#account-signout").textContent = ru ? "Выйти" : ro ? "Deconectare" : "Sign out";
     $("#close-account").setAttribute("aria-label", ru ? "Закрыть" : ro ? "Închide" : "Close");
   }
@@ -101,8 +122,28 @@
     element.classList.toggle("is-error", error);
   }
 
+  function closeProfileMenu() {
+    $("#profile-menu").hidden = true;
+    $("#profile-trigger").setAttribute("aria-expanded", "false");
+  }
+
+  function openProfileMenu() {
+    localizeAccount();
+    const menu = $("#profile-menu");
+    menu.hidden = !menu.hidden;
+    $("#profile-trigger").setAttribute("aria-expanded", String(!menu.hidden));
+  }
+
+  function openLogin() {
+    closeProfileMenu();
+    setMode("signin");
+    $("#login-overlay").hidden = false;
+    $("#login-email").focus();
+  }
+
   function openAccount() {
     if (!session?.user) return;
+    closeProfileMenu();
     updateHeader();
     localizeAccount();
     $("#new-email").value = "";
@@ -123,12 +164,28 @@
     });
   }
 
-  const existingLoginAction = $("#login-button").onclick;
-  $("#login-button").onclick = event => {
-    if (session) { event.preventDefault(); openAccount(); return; }
-    if (existingLoginAction) existingLoginAction(event);
-  };
-  $("#profile-trigger").addEventListener("click", openAccount);
+  // Render the account icon immediately while the saved Supabase session loads.
+  updateHeader();
+
+  $("#login-button").addEventListener("click", () => {
+    if (session?.user) openAccount();
+    else openLogin();
+  });
+  $("#profile-trigger").addEventListener("click", openProfileMenu);
+  document.addEventListener("click", event => { if (!event.target.closest("#profile-menu-wrap")) closeProfileMenu(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("#profile-menu").hidden) { closeProfileMenu(); $("#profile-trigger").focus(); } });
+  function focusAccountSetting(fieldId) {
+    closeProfileMenu();
+    if (!session?.user) { openLogin(); return; }
+    openAccount();
+    window.requestAnimationFrame(() => $(fieldId).focus());
+  }
+  $("#sign-in-account-menu").addEventListener("click", openLogin);
+  $("#open-account-settings").addEventListener("click", () => focusAccountSetting("#profile-nickname"));
+  $("#open-email-settings").addEventListener("click", () => focusAccountSetting("#new-email"));
+  $("#open-password-settings").addEventListener("click", () => focusAccountSetting("#new-password"));
+  $("#switch-account-menu").addEventListener("click", () => { closeProfileMenu(); $("#switch-account").click(); });
+  $("#signout-account-menu").addEventListener("click", () => { closeProfileMenu(); $("#account-signout").click(); });
   $("#close-account").addEventListener("click", () => { $("#account-overlay").hidden = true; });
   $("#account-overlay").addEventListener("click", event => { if (event.target.id === "account-overlay") event.currentTarget.hidden = true; });
 
@@ -158,13 +215,14 @@
     try {
       if (mode === "signup") {
         const nickname = $("#login-nickname").value.trim();
+        const signupOptions = { data: { nickname, avatar_color: "clay" } };
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          signupOptions.emailRedirectTo = new URL(location.pathname, location.origin).toString();
+        }
         const { data, error } = await client.auth.signUp({
           email,
           password,
-          options: {
-            emailRedirectTo: `${location.origin}${location.pathname}`,
-            data: { nickname, avatar_color: "clay" }
-          }
+          options: signupOptions
         });
         if (error) throw error;
         if (data.session) {
@@ -182,12 +240,34 @@
     } catch (error) {
       const ro = isRomanian();
       const ru = isRussian();
+      const errorMessage = typeof error?.message === "string" ? error.message : "";
+      const errorCode = typeof error?.code === "string" ? error.code : "";
+      const emailRateLimited = errorCode === "over_email_send_rate_limit" || /email.*rate.?limit|rate.?limit.*email/i.test(errorMessage);
+      const rateLimited = error?.status === 429 || emailRateLimited || /rate.?limit|too many requests|security purposes.*after/i.test(errorMessage);
       const friendly = {
         "Invalid login credentials": ru ? "Неверный адрес электронной почты или пароль." : ro ? "E-mail sau parolă incorectă." : "The email or password is incorrect.",
         "User already registered": ru ? "Для этого адреса уже создан аккаунт. Войдите." : ro ? "Există deja un cont pentru această adresă. Autentifică-te." : "An account already exists for this email. Please sign in.",
         "Password should be at least 6 characters": ru ? "Пароль должен содержать не менее 6 символов." : ro ? "Parola trebuie să aibă cel puțin 6 caractere." : "Your password must contain at least 6 characters."
       };
-      setMessage(friendly[error.message] || (ru ? "Не удалось выполнить запрос. Проверьте данные и попробуйте ещё раз." : ro ? "Nu am putut finaliza solicitarea. Verifică datele și încearcă din nou." : "We could not complete that request. Check your details and try again."), true);
+      const rateLimitMessage = emailRateLimited
+        ? (ru
+          ? "Достигнут лимит отправки писем. Настройте собственный SMTP-сервер в Supabase: Authentication → SMTP Settings."
+          : ro
+            ? "A fost atinsă limita de trimitere a e-mailurilor. Configurează un server SMTP propriu în Supabase: Authentication → SMTP Settings."
+            : "The email sending limit has been reached. Configure a custom SMTP provider in Supabase: Authentication → SMTP Settings.")
+        : (ru
+          ? "Слишком много запросов на регистрацию. Подождите и попробуйте снова позже. Если ограничение сохраняется, проверьте Authentication → Rate Limits в Supabase."
+          : ro
+            ? "Au fost prea multe cereri de înregistrare. Așteaptă și încearcă din nou mai târziu. Dacă limita persistă, verifică Authentication → Rate Limits în Supabase."
+            : "Too many sign-up requests. Wait and try again later. If the limit persists, check Authentication → Rate Limits in Supabase.");
+      if (!rateLimited && !friendly[errorMessage]) {
+        console.error("OpenDoors authentication request failed", {
+          status: error?.status,
+          code: errorCode,
+          message: errorMessage || "Unknown authentication error"
+        });
+      }
+      setMessage(rateLimited ? rateLimitMessage : friendly[errorMessage] || (ru ? "Не удалось выполнить запрос. Проверьте данные и попробуйте ещё раз." : ro ? "Nu am putut finaliza solicitarea. Verifică datele și încearcă din nou." : "We could not complete that request. Check your details and try again."), true);
     } finally {
       submit.disabled = false;
     }
@@ -266,9 +346,45 @@
     if (!client) return;
     const button = $("#account-signout");
     button.disabled = true;
-    const { error } = await client.auth.signOut();
-    button.disabled = false;
-    if (error) accountMessage("profile-message", isRussian() ? "Не удалось выйти из аккаунта. Попробуйте ещё раз." : isRomanian() ? "Deconectarea nu a reușit. Încearcă din nou." : "Sign out failed. Please try again.", true);
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      session = null;
+      closeProfileMenu();
+      $("#account-overlay").hidden = true;
+      $("#login-email").value = "";
+      $("#login-password").value = "";
+      setMode("signin");
+      setMessage(isRussian() ? "Вы вышли из аккаунта." : isRomanian() ? "Te-ai deconectat." : "You have been signed out.");
+      updateHeader();
+    } catch {
+      accountMessage("profile-message", isRussian() ? "Не удалось выйти из аккаунта. Попробуйте ещё раз." : isRomanian() ? "Deconectarea nu a reușit. Încearcă din nou." : "Sign out failed. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#switch-account").addEventListener("click", async () => {
+    if (!client) return;
+    const button = $("#switch-account");
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      session = null;
+      updateHeader();
+      $("#account-overlay").hidden = true;
+      $("#login-email").value = "";
+      $("#login-password").value = "";
+      setMode("signin");
+      setMessage(isRussian() ? "Войдите с другим аккаунтом." : isRomanian() ? "Autentifică-te cu un alt cont." : "Sign in with a different account.");
+      $("#login-overlay").hidden = false;
+      $("#login-email").focus();
+    } catch {
+      accountMessage("profile-message", isRussian() ? "Не удалось сменить аккаунт. Попробуйте ещё раз." : isRomanian() ? "Contul nu a putut fi schimbat. Încearcă din nou." : "Could not switch accounts. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("#language-select").addEventListener("change", () => {
